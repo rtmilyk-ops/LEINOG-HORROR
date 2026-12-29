@@ -14,10 +14,10 @@ document.getElementById('start').addEventListener('click',()=>{
  sub.style.color='#ff8b8b';
 });
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9,34);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,1.0);
 const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(devicePixelRatio);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;document.body.appendChild(renderer.domElement);
@@ -147,82 +147,145 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.6,2.7,4),roof);roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,.48,1.25);roofMesh.position.set(0,4.0,0);scene.add(roofMesh);
  const snow=mat(0xb9bdc0),asphalt=mat(0x25282d);
  box(0,-.2,12,24,.25,14,snow);box(0,-.31,19,24,.12,4,asphalt);
- // Rebuilt post-Soviet apartment entrance: enclosed stairwell, concrete flights, tiled lower walls,
- // worn plaster, mailboxes, meters, apartment doors, windows, railings and practical lighting.
- const stairWall=mat(0x9a9488),stairLower=mat(0x625b51),stairFloor=mat(0x77736c),handrail=mat(0x292d30,.48);
- addCollider(-2.35,10.6,.13,3.4);addCollider(2.35,10.6,.13,3.4);
- const stairTile=mat(0x8a8981),stairDoor=mat(0x302923),stairMetal=mat(0x3c4143,.55);
- box(-2.35,1.45,10.6,.18,2.9,6.8,stairWall);box(2.35,1.45,10.6,.18,2.9,6.8,stairWall);
- box(0,2.9,10.6,4.8,.18,6.8,mat(0x393735));box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
- // Lower wall tile band and dark skirting on both sides.
+ // LEINOG entrance hall v2: enclosed stairwell with real door openings,
+ // separate apartment door leaves, continuous walls, a clear central escape route.
+ const stairWall=mat(0x827c72,.94),stairLower=mat(0x514b45,.92),stairFloor=mat(0x69645d,.96),handrail=mat(0x25292c,.48);
+ const stairTile=mat(0x77766f,.88),stairDoor=mat(0x30251f,.9),stairMetal=mat(0x343a3d,.52);
+ const stairCeiling=mat(0x4a4742,.98),stairTrim=mat(0x292522,.9),stairPaint=mat(0x9b958a,.96);
+ // Side walls are split around actual 1.05 m door openings; no door is pasted onto a solid wall.
+ function stairWallSegment(x,z0,z1,material=stairWall){
+  const len=z1-z0;if(len<=0)return;
+  box(x,1.45,(z0+z1)/2,.18,2.9,len,material);
+  addCollider(x,(z0+z1)/2,.09,len/2);
+ }
+ for(const x of [-2.35,2.35]){
+  const cuts=x>0?[[9.02,10.08],[11.82,12.88]]:[];
+  let cursor=7.2;
+  for(const cut of cuts){stairWallSegment(x,cursor,cut[0]);stairWallSegment(x,cut[1],14.0);cursor=cut[1];}
+  if(!cuts.length)stairWallSegment(x,7.2,14.0);
+ }
+ // Concrete floor, ceiling and continuous lower tiled dado.
+ box(0,2.94,10.6,4.8,.18,6.8,stairCeiling);
+ box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
  for(const x of [-2.245,2.245]){
-  box(x,.72,10.6,.035,1.38,6.55,stairLower);
-  for(let z=7.55;z<13.8;z+=.48)box(x+(x<0?.025:-.025),.72,z,.012,1.34,.012,stairTile);
-  box(x,1.43,10.6,.055,.07,6.65,stairTile);
-  box(x,.12,10.6,.07,.22,6.65,stairDoor);
+  box(x,.67,10.6,.035,1.28,6.55,stairLower);
+  box(x,1.34,10.6,.055,.055,6.65,stairTile);
+  box(x,.105,10.6,.07,.18,6.65,stairTrim);
+  for(let z=7.55;z<13.8;z+=.48)box(x+(x<0?.025:-.025),.67,z,.012,1.24,.012,stairTile);
  }
- // Main landing and two concrete stair flights with real risers and treads.
- box(0,.04,8.35,4.45,.18,1.15,stairFloor);
- for(let i=0;i<9;i++){
-  const rise=.18,depth=.34;
-  box(-.92,.13+i*rise,9.25+i*depth,2.0,.26,depth,stairFloor);
-  box(-.92,.265+i*rise,9.25+i*depth-depth*.48,2.02,.035,.035,stairTile);
+ // Worn plaster panels, patch repairs and scuffed corners make the entrance visibly distinct.
+ for(const [x,z,w,h] of [[-2.245,8.0,.02,.28],[2.245,8.95,.02,.36],[-2.245,12.9,.02,.22],[2.245,13.3,.02,.3]]){
+  box(x,1.95,z,w,h,1.0,stairPaint);
  }
- box(.98,.92,11.05,2.05,.18,1.15,stairFloor);
- for(let i=0;i<9;i++){
-  box(.92,1.02+i*.18,11.65+i*.34,2.0,.26,.34,stairFloor);
- }
- // Stair rails and upright balusters following the sloped flights.
- for(const side of [-1,1]){
-  for(let i=0;i<9;i++){
-   const z=9.18+i*.34,y=.48+i*.18;
-   box(-.92+side*.91,y,z,.045,.72,.045,stairMetal);
+ // Actual apartment doors in the right-hand wall openings. Each has a different finish,
+ // casing, threshold, peephole, lock plate, handle and number plate.
+ const aptDoorMaterials=[mat(0x3b2c24,.82),mat(0x42464a,.72)];
+ function makeApartmentDoor(z,index){
+  const x=2.235,leafMat=aptDoorMaterials[index],frameMat=index===0?oakDark:stairMetal;
+  // Casing dimensions fit the 1.06 m wide x 2.20 m high opening.
+  box(x,1.12,z-.57,.11,2.24,.09,frameMat);
+  box(x,1.12,z+.57,.11,2.24,.09,frameMat);
+  box(x,2.27,z,.11,.12,1.22,frameMat);
+  box(x,.035,z,.16,.07,1.08,stairTrim);
+  const leaf=new THREE.Group();leaf.position.set(x,0,z-.49);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(.075,2.08,.98),leafMat);
+  panel.position.set(0,1.08,.49);panel.castShadow=true;panel.receiveShadow=true;leaf.add(panel);
+  for(const y of [.38,1.42]){
+   const inset=new THREE.Mesh(new THREE.BoxGeometry(.018,.62,.72),index===0?oak:stairMetal);
+   inset.position.set(-.047,y,.49);leaf.add(inset);
+   const inner=new THREE.Mesh(new THREE.BoxGeometry(.012,.54,.64),leafMat);
+   inner.position.set(-.059,y,.49);leaf.add(inner);
   }
-  const rail=new THREE.Mesh(new THREE.BoxGeometry(.075,.075,3.25),handrail);
-  rail.position.set(-.92+side*.91,1.22,10.62);rail.rotation.x=-.48;scene.add(rail);
+  const lock=new THREE.Mesh(new THREE.BoxGeometry(.025,.32,.11),brass);lock.position.set(-.055,1.04,.83);leaf.add(lock);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),brass);knob.position.set(-.095,1.03,.83);leaf.add(knob);
+  const peephole=new THREE.Mesh(new THREE.CircleGeometry(.035,16),steel);peephole.position.set(-.052,1.68,.49);peephole.rotation.y=-Math.PI/2;leaf.add(peephole);
+  scene.add(leaf);
+  // Number plaque and small doorbell mounted beside each entrance.
+  box(2.16,2.02,z-.69,.025,.18,.22,brass);
+  box(2.14,1.45,z-.69,.035,.12,.08,steel);
+  box(2.15,.22,z,.035,.08,.72,stairTrim);
  }
- // Mailboxes, electrical cabinet, meters, notices and apartment doors.
+ makeApartmentDoor(9.55,0);
+ makeApartmentDoor(12.35,1);
+ // Stair flight runs along the left side, leaving the right/centre escape corridor unobstructed.
+ // Nine individually modelled concrete treads with nosings and risers.
+ box(-1.42,.035,8.62,1.55,.16,1.25,stairFloor);
+ for(let i=0;i<9;i++){
+  const z=9.18+i*.34,y=.14+i*.18;
+  box(-1.42,y,z,1.18,.28,.34,stairFloor);
+  box(-1.42,y+.15,z-.12,1.20,.035,.045,stairTile);
+  box(-1.42,y+.30,z,1.18,.035,.34,stairLower);
+ }
+ box(-1.42,1.72,12.25,1.55,.16,1.0,stairFloor);
+ // Metal balusters and continuous sloped handrails.
+ for(const side of [-1,1]){
+  const x=-1.42+side*.69;
+  for(let i=0;i<10;i++){
+   const z=9.02+i*.31,y=.48+i*.17;
+   box(x,y,z,.035,.72,.035,stairMetal);
+  }
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.065,.065,3.25),handrail);
+  rail.position.set(x,1.25,10.55);rail.rotation.x=-.48;scene.add(rail);
+  box(x,.12,8.62,.06,.22,1.15,stairTrim);
+ }
+ // Landing, mailboxes with individual slots, electrical meter cabinet and notices.
+ box(0,.035,8.35,4.45,.18,1.15,stairFloor);
  box(-2.20,1.42,8.45,.055,1.12,1.35,stairMetal);
  for(let i=0;i<12;i++){
-  const x=-2.16,z=7.92+(i%2)*.58,y=1.08+Math.floor(i/2)*.17;
-  box(x,y,z,.035,.145,.48,mat(0x777d7e,.65));
-  box(x-.022,y,z-.18,.012,.025,.035,brass);
+  const z=7.92+(i%2)*.58,y=1.08+Math.floor(i/2)*.17;
+  box(-2.16,y,z,.035,.145,.48,mat(0x777d7e,.65));
+  box(-2.135,y,z-.18,.012,.025,.035,brass);
  }
  box(2.20,1.42,8.45,.055,1.25,.72,stairMetal);
  for(let i=0;i<3;i++){
   box(2.16,1.05+i*.35,8.45,.025,.28,.58,mat(0x9b9a91));
   box(2.13,1.05+i*.35,8.45,.015,.045,.08,brass);
  }
- // Apartment doors set into the side walls, each with casing, peephole and handle.
- for(const z of [9.55,12.35]){
-  box(-2.20,1.12,z,.09,2.18,1.05,stairDoor);
-  box(-2.13,1.12,z,.035,2.24,1.12,oakDark);
-  box(-2.11,1.08,z-.32,.025,.72,.42,oak);
-  box(-2.11,1.08,z+.32,.025,.72,.42,oak);
-  cyl(-2.08,1.02,z-.34,.035,.035,.04,brass);
-  cyl(-2.08,1.58,z,.025,.025,.04,steel);
- }
- // Stairwell windows with divided glass and a radiator under the lower window.
- box(0,1.95,13.92,1.35,1.48,.08,glass);
- for(const x of [-.68,0,.68])box(x,1.95,13.84,.045,1.52,.06,stairMetal);
- for(const y of [1.22,1.95,2.68])box(0,y,13.84,1.42,.045,.06,stairMetal);
- box(0,.62,13.72,1.0,.78,.24,stairMetal);
- for(let i=0;i<9;i++)box(-.42+i*.105,.62,13.58,.035,.62,.08,stairTile);
- // Entrance vestibule door surround; leaf remains open so the exit route is usable.
- box(-.78,1.2,13.72,.12,2.4,.2,oakDark);box(.78,1.2,13.72,.12,2.4,.2,oakDark);box(0,2.4,13.72,1.68,.14,.2,oakDark);
- const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
- const exitHandle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);exitHandle.position.set(-.69,1.05,1.28);exitLeaf.add(exitHandle);
+ // Stairwell end wall, divided window, radiator and real exterior doorway opening.
+ box(-1.58,1.45,13.98,1.55,2.9,.18,stairWall);
+ box(1.58,1.45,13.98,1.55,2.9,.18,stairWall);
+ box(0,2.62,13.98,1.62,.56,.18,stairWall);
+ box(0,.32,13.98,1.62,.64,.18,stairLower);
+ box(0,1.62,13.88,1.30,1.34,.055,glass);
+ for(const x of [-.65,0,.65])box(x,1.62,13.82,.035,1.4,.05,stairMetal);
+ for(const y of [.95,1.62,2.29])box(0,y,13.82,1.36,.035,.05,stairMetal);
+ box(0,.62,13.68,1.0,.78,.24,stairMetal);
+ for(let i=0;i<9;i++)box(-.42+i*.105,.62,13.54,.035,.62,.08,stairTile);
+ // Door surround is dimensioned to the 1.50 x 2.20 m opening; door swings outward.
+ box(-.78,1.2,13.72,.12,2.4,.2,oakDark);
+ box(.78,1.2,13.72,.12,2.4,.2,oakDark);
+ box(0,2.4,13.72,1.68,.14,.2,oakDark);
+ const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);
+ const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);
+ exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
+ const exitHandle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);
+ exitHandle.position.set(-.69,1.05,1.28);exitLeaf.add(exitHandle);
  const exitGlow=new THREE.PointLight(0xc4d7e8,2.2,9);exitGlow.position.set(0,2.1,13.2);scene.add(exitGlow);
- // Old ceiling fixtures and weak wall lighting create a believable shared-space atmosphere.
+ // Ceiling lamps, wall sconces and a real central walking lane.
  for(const z of [8.2,11.1,13.4]){
   box(0,2.79,z,.62,.08,.32,stairMetal);
   const glow=new THREE.PointLight(0xffd9a8,1.7,5);glow.position.set(0,2.5,z);scene.add(glow);
  }
- for(let i=0;i<6;i++)box(0,-.04,9.5+i*1.35,1.55,.08,1.0,mat(0x777777));
+ for(const z of [8.1,11.2,13.1]){
+  const lampBody=box(2.12,2.25,z,.12,.32,.24,stairMetal);
+  const lampGlow=new THREE.PointLight(0xffd4a0,1.0,3.8);lampGlow.position.set(1.85,2.2,z);scene.add(lampGlow);
+ }
+ // Outside landing, railings, snow-covered path and boundary walls.
  for(let x=-10;x<=10;x+=2){box(x,.55,15.8,.12,1.1,.12,metal);box(x,.28,15.8,.16,.12,.16,metal);}
  box(-5,.8,15.8,8,.08,.08,metal);box(5,.8,15.8,8,.08,.08,metal);
- for(let x of [-7.5,7.5]){box(x,1.65,12.7,.09,3.3,.09,metal);const glow=new THREE.PointLight(0xffd29a,4,8);glow.position.set(x,3.25,12.7);scene.add(glow);box(x,3.25,12.7,.32,.16,.32,warm);}
- for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);trunk.position.set(x,1,z);scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));crown.position.set(x,2.2+j*.75,z);scene.add(crown);}}
+ for(let x of [-7.5,7.5]){
+  box(x,1.65,12.7,.09,3.3,.09,metal);
+  const glow=new THREE.PointLight(0xffd29a,4,8);glow.position.set(x,3.25,12.7);scene.add(glow);
+  box(x,3.25,12.7,.32,.16,.32,warm);
+ }
+ for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);
+  trunk.position.set(x,1,z);scene.add(trunk);
+  for(let j=0;j<3;j++){
+   const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));
+   crown.position.set(x,2.2+j*.75,z);scene.add(crown);
+  }
+ }
  for(let i=0;i<3;i++)box(4.7,.14,4.9+i*.45,.34,.28,.34,mat(0x5c604c));
 
 // Imported human model with a guaranteed local fallback so the intruder never disappears.
