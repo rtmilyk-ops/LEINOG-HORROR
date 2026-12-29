@@ -23,10 +23,10 @@ jobs:
           mkdir -p app/src/main/assets/models
           curl -fL --retry 3 "https://tevy.dev/models/casual-walker/v1/lod0.glb" -o app/src/main/assets/models/casual-walker.glb
           curl -fL --retry 3 "https://3d-api.freegameui.net/files/models/room-interior-stair-kit/9e1d472faed6/glb.glb?dl=1" -o app/src/main/assets/models/room-interior-stair-kit.glb
-          curl -fL --retry 3 "https://www.innerscene.com/api/library/haven-224-oatmeal-two-seat-sofa-40262c27/download" -o app/src/main/assets/models/haven-sofa.glb
+          curl -fL --retry 3 "https://tevy.dev/models/corner-sofa/v1/lod0.glb" -o app/src/main/assets/models/corner-sofa.glb
           test "$(stat -c%s app/src/main/assets/models/casual-walker.glb)" -gt 100000
           test "$(stat -c%s app/src/main/assets/models/room-interior-stair-kit.glb)" -gt 1000000
-          test "$(stat -c%s app/src/main/assets/models/haven-sofa.glb)" -gt 1000000
+          test "$(stat -c%s app/src/main/assets/models/corner-sofa.glb)" -gt 1000000
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
