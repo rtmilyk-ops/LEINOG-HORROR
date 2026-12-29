@@ -56,6 +56,8 @@ oakDark.map=leatherTex.color;oakDark.bumpMap=leatherTex.bump;oakDark.bumpScale=.
 sofa.map=fabricTex.color;sofa.bumpMap=fabricTex.bump;sofa.bumpScale=.065;
 cushion.map=cushionTex.color;cushion.bumpMap=cushionTex.bump;cushion.bumpScale=.055;
 fabric.map=fabricTex.color;fabric.bumpMap=fabricTex.bump;fabric.bumpScale=.06;
+for(const m of doorSkins){m.map=woodTex.color;m.bumpMap=woodTex.bump;m.bumpScale=.035;}
+
 
 function dbox(x,y,z,sx,sy,sz,m){return box(x,y,z,sx,sy,sz,m,false)}
 function cyl(x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o;}
@@ -236,6 +238,10 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
 stairWall.map=wallTex.color;stairWall.bumpMap=wallTex.bump;stairWall.bumpScale=.055;
 stairFloor.map=concreteTex.color;stairFloor.bumpMap=concreteTex.bump;stairFloor.bumpScale=.04;
 stairDoor.map=woodTex.color;stairDoor.bumpMap=woodTex.bump;stairDoor.bumpScale=.035;
+stairTile.map=tile.map;stairTile.bumpMap=tile.bumpMap;stairTile.bumpScale=.025;
+stairLower.map=concreteTex.color;stairLower.bumpMap=concreteTex.bump;stairLower.bumpScale=.04;
+stairTrim.map=woodTex.color;stairTrim.bumpMap=woodTex.bump;stairTrim.bumpScale=.03;
+
 
  // Side walls and lower tiled bands are split around the real 1.25 m door openings.
  function stairWallSegment(x,z0,z1,material=stairWall){
