@@ -26,47 +26,76 @@ const plaster=mat(0x827b70),floor=mat(0x51483e),wood=mat(0x493326),fabric=mat(0x
 const colliders=[];
 function box(x,y,z,sx,sy,sz,m,solid=false){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(solid)colliders.push({x,z,hx:sx/2,hz:sz/2});return o}
 function wall(x,z,sx,sz){return box(x,1.5,z,sx,3,sz,plaster,true)}
-// apartment footprint and ceiling
-box(0,-.12,0,12,.24,14,floor);
-wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);wall(-3.3,7,5.4,.2);wall(3.3,7,5.4,.2);
-box(0,3.05,0,12,.12,14,mat(0x29282a));
-// Main layout: living room front-left, kitchen front-right, corridor center, bedroom rear-left, bathroom rear-right.
-// Partition walls intentionally leave 1.15m door openings.
-wall(-4.05,-2.1,3.9,.16); // rear bedroom and bathroom doors
-wall(4.05,-2.1,3.9,.16);
-wall(-2.1,2.15,.16,3.7); // left side corridor divider
-wall(2.1,2.15,.16,3.7);
-// Bedroom/bath divider with doors
-wall(0,-3.2,.16,1.8);wall(0,-6.0,.16,1.8);
-// Door leaves visually ajar
-const doorMat=mat(0x493326);
-box(-4.05,1.15,-2.1,1.0,2.3,.09,doorMat);
-box(4.05,1.15,-2.1,1.0,2.3,.09,doorMat);
-// Living room furniture
-box(-4.2,.48,3.9,2.3,.95,1.15,wood);box(-4.2,1.03,3.9,2.25,.18,1.12,fabric);box(-4.2,1.48,3.9,2.1,.72,.9,fabric);
-box(-3.1,.35,1.45,1.2,.7,.65,wood);
-box(-5.35,1.3,1.5,.08,1.25,1.65,mat(0x6c5948));
-// TV across from sofa
-box(-4.15,1.55,-.25,2.1,1.25,.12,dark);box(-4.15,1.55,-.17,1.92,1.03,.025,mat(0x17232b,.28));box(-4.15,.48,-.25,1.35,.65,.55,wood);
-// Kitchen counters
-box(4.45,.48,3.85,2.3,.95,.85,wood);box(4.45,1.0,3.85,2.35,.12,.9,tile);
-box(5.15,.48,2.35,.85,.95,1.3,wood);box(5.15,1.0,2.35,.9,.12,1.35,tile);
-box(4.2,1.5,3.8,.8,.8,.08,dark);
-// Bedroom bed + wardrobe
-box(-4.15,.38,-5.35,2.7,.7,1.7,wood);box(-4.15,.82,-5.35,2.6,.18,1.6,mat(0xaaa49a));
-box(-5.25,1.25,-3.25,1.0,2.4,.65,wood);
-// Bathroom tiles and fixtures
-box(4.1,.02,-5.25,2.8,.05,2.5,tile);
-box(4.85,.35,-5.7,1.2,.7,1.1,mat(0xe2e0d9));box(4.95,.8,-5.7,1.25,.12,1.12,mat(0xf1f0e9));
-box(3.15,.45,-4.85,.7,.9,.7,mat(0xe7e4dc));
-// Balcony through living room
-// Balcony opening is walkable; the railing is visual, not a blocking wall.
-box(-3.1,.6,6.16,5.8,1.2,.12,mat(0x3c5058,.35));
-for(let i=0;i<5;i++)box(-5.7+i*1.3,1.4,6.16,.04,1.6,.04,mat(0x7a8587,.3));
-
+// Rebuilt, furnished interior with textured materials and a readable floor plan.
+function tex(draw,rx=1,ry=1){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');draw(g);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.colorSpace=THREE.SRGBColorSpace;return t;}
+floor.map=tex(g=>{g.fillStyle='#554638';g.fillRect(0,0,512,512);for(let y=0;y<512;y+=64){g.fillStyle='#685543';g.fillRect(0,y,512,62);g.strokeStyle='#35271f';g.lineWidth=3;g.strokeRect(0,y,512,62);for(let x=(y/64%2)*64;x<512;x+=128){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+62);g.stroke();}}},3,4);floor.color.set(0xffffff);
+plaster.map=tex(g=>{g.fillStyle='#b6a78f';g.fillRect(0,0,512,512);for(let x=0;x<512;x+=32){g.fillStyle='rgba(77,57,44,.16)';g.fillRect(x,0,2,512);g.fillStyle='rgba(255,238,208,.2)';g.fillRect(x+3,0,2,512);}for(let y=24;y<512;y+=64)for(let x=16;x<512;x+=64){g.strokeStyle='rgba(92,68,52,.18)';g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.stroke();}},2,1);plaster.color.set(0xffffff);
+tile.map=tex(g=>{g.fillStyle='#b9bbb5';g.fillRect(0,0,512,512);g.strokeStyle='#858984';g.lineWidth=4;for(let x=0;x<=512;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,512);g.stroke();}for(let y=0;y<=512;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}},2,2);tile.color.set(0xffffff);
+const oak=mat(0x60432f),oakDark=mat(0x38271e),trim=mat(0x30251f),linen=mat(0xbab09f),sofa=mat(0x4b4541),cushion=mat(0x655950),ceramic=mat(0xd8d5ca),steel=mat(0x747a7b,.38),brass=mat(0x9a7847,.32),rug=mat(0x55413b);
+function dbox(x,y,z,sx,sy,sz,m){return box(x,y,z,sx,sy,sz,m,false)}
+function cyl(x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o;}
+function frame(x,z,horizontal=true,w=1.02){if(horizontal){dbox(x-w/2-.07,1.09,z,.12,2.18,.2,oakDark);dbox(x+w/2+.07,1.09,z,.12,2.18,.2,oakDark);dbox(x,2.22,z,w+.26,.16,.22,oakDark);}else{dbox(x,1.09,z-w/2-.07,.2,2.18,.12,oakDark);dbox(x,1.09,z+w/2+.07,.2,2.18,.12,oakDark);dbox(x,2.22,z,.22,.16,w+.26,oakDark);}}
+function panelDoor(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;const leaf=new THREE.Mesh(new THREE.BoxGeometry(.92,2.1,.10),oak);leaf.position.y=1.05;g.add(leaf);for(const y of [.48,1.55]){const p=new THREE.Mesh(new THREE.BoxGeometry(.66,.7,.025),oakDark);p.position.set(0,y,-.06);g.add(p);const q=new THREE.Mesh(new THREE.BoxGeometry(.57,.61,.02),oak);q.position.set(0,y,-.078);g.add(q);}const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);knob.position.set(.34,1.02,-.1);g.add(knob);scene.add(g);}
+function base(x,z,sx,sz){dbox(x,.13,z,sx,.16,sz,trim);}
+// House shell and properly sized front entrance opening.
+box(0,-.14,0,12,.28,14,floor);wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);
+wall(-3.95,7,4.1,.2);wall(3.95,7,4.1,.2);box(0,3.02,0,12,.16,14,mat(0x37332f));
+// Timber cornice and skirting.
+for(const z of [-6.82,6.82]){base(0,z,11.7,.12);dbox(0,2.8,z,11.7,.12,.12,oakDark);}
+for(const x of [-5.82,5.82]){base(x,0,.12,13.6);dbox(x,2.8,0,.12,.12,13.6,oakDark);}
+for(const z of [-3.5,0,3.5])dbox(0,2.9,z,11.7,.12,.14,oakDark);
+// Real door gaps between rooms.
+wall(-2.08,-.15,.16,1.65);wall(-2.08,2.72,.16,1.15);wall(2.08,-.15,.16,1.65);wall(2.08,2.72,.16,1.15);
+wall(-4.98,-2.12,2.04,.16);wall(-3.02,-2.12,1.96,.16);wall(3.02,-2.12,1.96,.16);wall(4.98,-2.12,2.04,.16);
+wall(0,-4.72,.16,4.45);wall(3.95,-4.12,4.1,.16);
+frame(-2.08,1.28,false);panelDoor(-2.08,1.28,Math.PI/2);frame(2.08,1.28,false);panelDoor(2.08,1.28,-Math.PI/2);
+frame(-4.02,-2.12,true);panelDoor(-4.02,-2.12);frame(4.02,-2.12,true);panelDoor(4.02,-2.12,Math.PI);frame(4.02,-4.12,true);panelDoor(4.02,-4.12,Math.PI);
+// Entrance hall: runner, shoe cabinet, hooks and radiator.
+dbox(0,.025,4.45,1.55,.045,3.5,rug);for(let i=0;i<5;i++)dbox(-.58+i*.29,.052,4.45,.018,.012,3.25,brass);
+dbox(-1.35,.55,5.25,.72,1.05,.42,oakDark);dbox(-1.35,1.1,5.25,.76,.08,.46,oak);
+for(let i=0;i<3;i++){dbox(-1.58+i*.22,1.36,5.02,.04,.25,.04,brass);cyl(-1.58+i*.22,1.48,5.02,.055,.055,.07,brass);}
+dbox(1.28,.72,4.9,.14,1,1,steel);for(let i=0;i<7;i++)dbox(1.2+i*.025,.72,4.9,.015,.78,.82,oakDark);
+// Living room: layered sofa, coffee table, television, bookcase, pictures and lamp.
+dbox(-4.05,.025,2.55,3.25,.045,2,rug);dbox(-4.15,.42,3.55,2.5,.72,1,sofa);dbox(-4.15,.91,3.95,2.55,.72,.25,sofa);
+for(const x of [-5.25,-4.15,-3.05]){dbox(x,.93,3.45,.78,.2,.78,cushion);dbox(x,.6,3,.18,.7,.18,oakDark);}
+dbox(-3.95,.34,1.62,1.55,.55,.88,oakDark);dbox(-3.95,.64,1.62,1.62,.09,.94,oak);
+for(const x of [-4.55,-3.35])for(const z of [1.28,1.96])dbox(x,.13,z,.08,.26,.08,oakDark);
+dbox(-4.05,1.55,-.15,2,1.18,.13,dark);dbox(-4.05,1.55,-.065,1.82,.98,.025,mat(0x18232a,.22));dbox(-4.05,.48,-.15,2.25,.82,.58,oakDark);
+dbox(-5.55,1.25,-.7,.58,2.35,1.5,oakDark);for(let i=0;i<5;i++)dbox(-5.55,.45+i*.38,-.7,.62,.045,1.52,oak);
+for(let i=0;i<8;i++)dbox(-5.77+(i%4)*.14,.7+Math.floor(i/4)*.65,-.7,.09,.28,.23,[oak,brass,steel,trim][i%4]);
+dbox(-5.88,2,2.2,.08,.85,1.1,oakDark);dbox(-5.82,2,2.2,.035,.68,.92,mat(0x78634f));
+cyl(-5.15,1.05,4.35,.035,.035,2,brass);cyl(-5.15,2.08,4.35,.28,.18,.35,linen);cyl(-5.15,.08,4.35,.25,.25,.1,oakDark);
+// Kitchen: cabinets, counter, sink, refrigerator and dining table.
+dbox(4.45,.48,3.45,2.55,.92,.82,oakDark);dbox(4.45,.98,3.45,2.62,.13,.9,ceramic);
+for(let i=0;i<4;i++){dbox(3.48+i*.64,1.78,3.45,.58,.92,.38,oak);dbox(3.48+i*.64,1.3,3.245,.48,.035,.025,brass);}
+dbox(5.25,.96,2.25,.95,.12,1.15,ceramic);dbox(5.25,.48,2.25,.9,.86,1.08,oakDark);dbox(5.25,1.05,2.25,.55,.025,.55,steel);
+dbox(2.85,1.1,3.1,.72,2.1,.75,mat(0xaaa9a1));dbox(2.85,2.2,3.1,.76,.08,.8,steel);
+dbox(3.8,.78,.35,1.8,.12,1.25,oak);for(const x of [3.15,4.45])for(const z of [-.08,.78])dbox(x,.38,z,.09,.72,.09,oakDark);
+for(const x of [3,4.6]){dbox(x,.48,-.62,.48,.9,.48,oakDark);dbox(x,.92,-.83,.48,.08,.08,oak);}
+dbox(5.55,.75,-.85,.5,1.5,.5,mat(0xaaa9a2));dbox(5.55,1.53,-.85,.52,.08,.52,steel);
+// Bedroom: bed, layered bedding, headboard, bedside tables and wardrobe.
+dbox(-4.05,.025,-5.15,3.2,.045,2.5,rug);dbox(-4.05,.34,-5.15,2.55,.62,1.95,oakDark);dbox(-4.05,.7,-5.15,2.5,.18,1.9,linen);
+dbox(-4.05,.82,-5.55,2.42,.12,1,mat(0xd0c8b9));dbox(-4.05,1.12,-6,2.55,.9,.16,oakDark);
+for(const x of [-4.8,-3.3]){dbox(x,.95,-5.9,.7,.2,.55,mat(0xe4dfd3));dbox(x,1.03,-5.72,.72,.08,.42,linen);}
+dbox(-5.35,1.12,-3.25,1,2.2,.72,oakDark);for(let i=0;i<3;i++)dbox(-5.35,.55+i*.55,-2.87,.82,.035,.04,brass);
+for(const x of [-5.45,-2.75]){dbox(x,.4,-5.1,.62,.78,.62,oak);dbox(x,.82,-5.1,.66,.08,.66,oakDark);}
+// Bathroom: tiled floor, shower screen, vanity, mirror, toilet and towel rail.
+dbox(4,.02,-5.35,3.75,.05,3,tile);dbox(5.05,.16,-6.15,1.45,.2,1.25,ceramic);dbox(5.05,.95,-6.15,1.42,1.35,.08,glass);
+for(const x of [4.36,5.74])dbox(x,1,-6.15,.035,1.65,.035,steel);
+dbox(3,.42,-5.85,.7,.8,.75,ceramic);dbox(3,.86,-5.85,.72,.1,.78,ceramic);dbox(3,1.55,-5.72,.72,.95,.08,mat(0x5a6264,.2));
+dbox(4.85,.3,-4.2,.68,.55,.72,ceramic);dbox(4.85,.62,-4.2,.7,.12,.75,ceramic);dbox(4.85,.95,-4.2,.58,.55,.08,ceramic);dbox(5.6,1.45,-4.4,.08,.8,.9,steel);
+// Framed windows and curtains.
+function win(x,z,w=1.35){dbox(x,1.85,z,w,1.25,.09,glass);for(const xx of [x-w/2,x+w/2])dbox(xx,1.85,z-.07,.08,1.4,.12,oakDark);for(const y of [1.18,2.52])dbox(x,y,z-.07,w+.16,.09,.12,oakDark);dbox(x,1.85,z-.09,.055,1.28,.12,oakDark);for(const xx of [x-w*.62,x+w*.62])dbox(xx,1.8,z-.16,.24,1.55,.12,linen);}
+win(-4.2,6.82,1.4);win(4.25,6.82,1.4);win(-5.82,-4.65,1.25);win(5.82,-1,1.25);
+for(const [x,z] of [[-5.65,5.1],[5.55,4.2],[-5.55,-1],[5.55,-2.8]]){dbox(x,.55,z,.18,.95,1.05,steel);for(let i=0;i<8;i++)dbox(x+(i-3.5)*.035,.55,z,.018,.82,.9,oakDark);}
+// Warm ceiling fixtures and separate room lighting pools.
+for(const [x,z] of [[0,4.8],[-4,2],[4,2],[-4,-4.8],[4,-5.2]]){cyl(x,2.78,z,.24,.24,.08,brass);cyl(x,2.62,z,.34,.22,.22,linen);const l=new THREE.PointLight(0xffd6a5,4.2,7.5);l.position.set(x,2.45,z);scene.add(l);}
+const hallLight=new THREE.PointLight(0xffc98c,3.5,9);hallLight.position.set(0,2.45,5.2);scene.add(hallLight);
+// Balcony with a proper low masonry parapet and metal balustrade.
+dbox(-4,.02,6.15,4,.08,1.5,mat(0x625c54));dbox(-4,.52,6.88,4,1,.16,mat(0x3c474b));for(let i=0;i<9;i++)dbox(-5.85+i*.46,1.15,6.88,.045,1.3,.045,steel);dbox(-4,1.82,6.88,4,.08,.08,steel);
  // Exterior house: porch, facade, yard and winter street.
  const exterior=mat(0x34343a),roof=mat(0x24252b),brick=mat(0x5b514a),metal=mat(0x242a30,.45),warm=mat(0xffc982,.35);
- const frontDoor=new THREE.Group();frontDoor.position.set(0,0,7.02);const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.2,.12),wood);doorLeaf.position.set(0,1.1,0);frontDoor.add(doorLeaf);scene.add(frontDoor);
+ const frontDoor=new THREE.Group();frontDoor.position.set(-.68,0,7.02);const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.24,2.22,.14),oakDark);doorLeaf.position.set(.62,1.11,0);frontDoor.add(doorLeaf);const doorPanelA=new THREE.Mesh(new THREE.BoxGeometry(.88,.72,.035),oak);doorPanelA.position.set(.62,.58,-.09);frontDoor.add(doorPanelA);const doorPanelB=new THREE.Mesh(new THREE.BoxGeometry(.88,.72,.035),oak);doorPanelB.position.set(.62,1.55,-.09);frontDoor.add(doorPanelB);const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),brass);doorHandle.position.set(1.08,1.05,-.13);frontDoor.add(doorHandle);for(const y of [.3,1.05,1.8]){const hinge=new THREE.Mesh(new THREE.BoxGeometry(.08,.2,.2),brass);hinge.position.set(.06,y,0);frontDoor.add(hinge);}scene.add(frontDoor);
  box(-.68,2.25,7.02,.12,2.5,.18,brick);box(.68,2.25,7.02,.12,2.5,.18,brick);box(0,2.62,7.02,1.48,.16,.18,brick);
  box(0,-.02,8.0,3.8,.18,2.2,mat(0x4a4847));box(0,.42,8.9,3.8,.8,.18,metal);
  for(let x of [-1.65,1.65])box(x,1.35,8.75,.16,2.7,.16,brick);
