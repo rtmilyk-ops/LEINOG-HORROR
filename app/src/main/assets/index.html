@@ -14,7 +14,7 @@ const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio
 scene.add(new THREE.HemisphereLight(0x9aa6bd,0x292027,1.15));
 const lamp=new THREE.PointLight(0xffd5a1,24,13);lamp.position.set(-2,2.6,1);scene.add(lamp);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const plaster=mat(0x827b70),floor=mat(0x51483e),wood=mat(0x493326),fabric=mat(0x45434a),dark=mat(0x111216),tile=mat(0x777a79),glass=mat(0x293d49,.25);
+const plaster=mat(0x827b70),floor=mat(0x51483e),wood=mat(0x493326),fabric=mat(0x45434a),dark=mat(0x111216),black=mat(0x09090c),tile=mat(0x777a79),glass=mat(0x293d49,.25);
 const colliders=[];
 function box(x,y,z,sx,sy,sz,m,solid=false){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);if(solid)colliders.push({x,z,hx:sx/2,hz:sz/2});return o}
 function wall(x,z,sx,sz){return box(x,1.5,z,sx,3,sz,plaster,true)}
