@@ -26,10 +26,10 @@ jobs:
           New-Item -ItemType Directory -Force app/src/main/assets/models | Out-Null
           Invoke-WebRequest -Uri "https://tevy.dev/models/casual-walker/v1/lod0.glb" -OutFile "app/src/main/assets/models/casual-walker.glb"
           Invoke-WebRequest -Uri "https://3d-api.freegameui.net/files/models/room-interior-stair-kit/9e1d472faed6/glb.glb?dl=1" -OutFile "app/src/main/assets/models/room-interior-stair-kit.glb"
-          Invoke-WebRequest -Uri "https://www.innerscene.com/api/library/haven-224-oatmeal-two-seat-sofa-40262c27/download" -OutFile "app/src/main/assets/models/haven-sofa.glb"
+          Invoke-WebRequest -Uri "https://tevy.dev/models/corner-sofa/v1/lod0.glb" -OutFile "app/src/main/assets/models/corner-sofa.glb"
           if ((Get-Item "app/src/main/assets/models/casual-walker.glb").Length -lt 100000) { throw "Character model download is incomplete" }
           if ((Get-Item "app/src/main/assets/models/room-interior-stair-kit.glb").Length -lt 1000000) { throw "Stair kit download is incomplete" }
-          if ((Get-Item "app/src/main/assets/models/haven-sofa.glb").Length -lt 1000000) { throw "Sofa model download is incomplete" }
+          if ((Get-Item "app/src/main/assets/models/corner-sofa.glb").Length -lt 1000000) { throw "Sofa model download is incomplete" }
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
