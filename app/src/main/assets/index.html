@@ -230,11 +230,11 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  box(.78,1.2,13.72,.12,2.4,.2,oakDark);
  box(0,2.4,13.72,1.68,.14,.2,oakDark);
  box(0,2.68,13.98,1.68,.44,.18,stairWall);
- const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);
- const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);
- exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
+ const exitLeaf=new THREE.Group();exitLeaf.position.set(-.78,0,13.72);
+ const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(1.38,2.2,.08),oakDark);
+ exitPanel.position.set(.69,1.1,0);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
  const exitHandle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);
- exitHandle.position.set(-.69,1.05,1.28);exitLeaf.add(exitHandle);
+ exitHandle.position.set(1.28,1.05,-.10);exitLeaf.add(exitHandle);
  const exitGlow=new THREE.PointLight(0xc4d7e8,2.2,9);exitGlow.position.set(0,2.1,13.2);scene.add(exitGlow);
  // Ceiling lamps, wall sconces and a real central walking lane.
  for(const z of [8.2,11.1,13.4]){
