@@ -6,6 +6,14 @@
 <div id="menu"><h1>LEINOG</h1><div id="sub">HORROR · LEINOG DISTRICT</div><button id="start">НАЧАТЬ</button><p style="color:#777;font-size:12px;margin-top:28px">Для любителей хорроров</p></div>
 <div id="hint">WASD — движение · мышь — осмотр · E — взаимодействие</div><div id="cross"></div>
 <div id="touch"><div id="stick"><div id="nub"></div></div><div id="look"></div><div id="act"><button id="interact">ВЗАИМОДЕЙСТВИЕ</button></div></div><div id="rotate">Поверни телефон горизонтально</div>
+<script>
+document.getElementById('start').addEventListener('click',()=>{
+ if(typeof window.__startLeinog==='function') return window.__startLeinog();
+ const sub=document.getElementById('sub');
+ sub.textContent='ОШИБКА: 3D-движок не загрузился. Проверь интернет и перезапусти игру.';
+ sub.style.color='#ff8b8b';
+});
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9,34);
@@ -65,7 +73,7 @@ document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.002;pitch
 const hint=document.getElementById('hint');
 function say(t){hint.textContent=t;hint.style.display='block';}
 function interact(){if(!started)return; if(camera.position.distanceTo(new THREE.Vector3(-4.15,1.6,-.25))<2.7&&!alarm){alarm=true;phase=1;phaseT=0;say('Телевизор: ЭКСТРЕННОЕ ОПОВЕЩЕНИЕ. В районе замечен опасный мужчина. Не открывайте дверь.');}else if(ending){location.reload()}else say('Здесь пока нечего делать. Осмотрись.');}
-document.getElementById('start').onclick=()=>{document.getElementById('menu').style.display='none';started=true;document.getElementById('cross').style.display='block';say('21:40 · Ты в прихожей. Осмотрись и исследуй квартиру.');if(matchMedia('(pointer:coarse)').matches)document.getElementById('touch').style.display='block';else renderer.domElement.requestPointerLock?.()};
+window.__startLeinog=()=>{document.getElementById('menu').style.display='none';started=true;document.getElementById('cross').style.display='block';say('21:40 · Ты в прихожей. Осмотрись и исследуй квартиру.');if(matchMedia('(pointer:coarse)').matches)document.getElementById('touch').style.display='block';else renderer.domElement.requestPointerLock?.()};
 const stick=document.getElementById('stick'),nub=document.getElementById('nub'),look=document.getElementById('look');let moveX=0,moveY=0,lastX=0,lastY=0;
 stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);lastX=e.clientX;lastY=e.clientY});stick.addEventListener('pointermove',e=>{if(e.buttons){let dx=e.clientX-lastX,dy=e.clientY-lastY;moveX=Math.max(-1,Math.min(1,dx/38));moveY=Math.max(-1,Math.min(1,dy/38));nub.style.transform=`translate(${moveX*28}px,${moveY*28}px)`}});stick.addEventListener('pointerup',()=>{moveX=moveY=0;nub.style.transform=''});
 let lx=0,ly=0;look.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(e.buttons){yaw-=(e.clientX-lx)*.006;pitch=Math.max(-1,Math.min(1,pitch-(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY}});
