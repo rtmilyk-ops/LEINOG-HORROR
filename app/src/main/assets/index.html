@@ -218,10 +218,6 @@ function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz});}
 // Door leaves are solid. The main entrance collider is removed only while the door swings open.
 const entranceCollider={x:0,z:7.02,hx:.68,hz:.16};colliders.push(entranceCollider);
 
-const doorCollider={x:-2.08,z:1.28,hx:.48,hz:.12};colliders.push(doorCollider);
-const doorCollider2={x:2.08,z:1.28,hx:.48,hz:.12};colliders.push(doorCollider2);
-const doorCollider3={x:4.02,z:-2.12,hx:.48,hz:.12};colliders.push(doorCollider3);
-const doorCollider4={x:4.02,z:-4.12,hx:.48,hz:.12};colliders.push(doorCollider4);
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 let locked=false;renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
