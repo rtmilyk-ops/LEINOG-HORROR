@@ -1,0 +1,37 @@
+{
+  "name": "leinog-horror",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LEINOG HORROR desktop build",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.leinog.horror",
+    "productName": "LEINOG HORROR",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "app/src/main/assets/index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "LEINOG-HORROR-Windows-${version}.${ext}"
+    }
+  }
+}
