@@ -8,7 +8,7 @@
 <div id="touch"><div id="stick"><div id="nub"></div></div><div id="look"></div><div id="act"><button id="interact">ВЗАИМОДЕЙСТВИЕ</button></div></div><div id="rotate">Поверни телефон горизонтально</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9, thirty=34);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9,34);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,4);
 const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9aa6bd,0x292027,1.15));
