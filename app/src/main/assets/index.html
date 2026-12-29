@@ -114,12 +114,7 @@ dbox(-4,.02,6.15,4,.08,1.5,mat(0x625c54));dbox(-4,.52,6.88,4,1,.16,mat(0x3c474b)
  box(-5,.8,15.8,8,.08,.08,metal);box(5,.8,15.8,8,.08,.08,metal);
  for(let x of [-7.5,7.5]){box(x,1.65,12.7,.09,3.3,.09,metal);const glow=new THREE.PointLight(0xffd29a,4,8);glow.position.set(x,3.25,12.7);scene.add(glow);box(x,3.25,12.7,.32,.16,.32,warm);}
  for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);trunk.position.set(x,1,z);scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));crown.position.set(x,2.2+j*.75,z);scene.add(crown);}}
- for(const [x,z] of [[-3.7,2.4],[3.8,2.6],[-3.8,-5.8],[3.8,-5.8]]){const light=new THREE.PointLight(0xffd7a8,5,7);light.position.set(x,2.65,z);scene.add(light);box(x,2.94,z,.35,.08,.35,warm);}
- box(-3.9,.035,2.7,3.3,.05,2.0,mat(0x65564b));
  for(let i=0;i<3;i++)box(4.7,.14,4.9+i*.45,.34,.28,.34,mat(0x5c604c));
- box(-1.2,.55,5.4,.75,1.1,.42,wood);box(-1.2,1.5,5.38,.62,.75,.05,glass);box(1.15,1.2,5.55,.08,1.8,.08,metal);
- for(let i=0;i<3;i++)box(1.15+(i-1)*.2,2.0,5.55,.42,.07,.07,metal);
- for(const [x,z] of [[-5.88,1.0],[5.88,1.0],[-5.88,-5.8]]){box(x,2.0,z,.06,.8,1.0,wood);box(x*.999,2.0,z,.04,.68,.84,mat(0x4c5558));}
 
 const killer=new THREE.Group();const coat=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,4,8),black);coat.position.y=1.05;killer.add(coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),mat(0x171719));head.position.y=1.9;killer.add(head);const hood=new THREE.Mesh(new THREE.SphereGeometry(.31,10,8),black);hood.position.set(0,2,.02);killer.add(hood);
 const gaitParts=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,3,6),black);arm.position.set(side*.42,1.12,0);killer.add(arm);gaitParts.push({mesh:arm,side,kind:'arm'});const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.62,3,6),mat(0x101116));leg.position.set(side*.18,.42,0);killer.add(leg);gaitParts.push({mesh:leg,side,kind:'leg'});const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.48),black);shoe.position.set(side*.18,.08,-.08);killer.add(shoe);}
