@@ -259,7 +259,7 @@ const intruderLoader=new GLTFLoader();
 let intruderLoadSettled=false;
 const fallbackTimer=setTimeout(()=>{if(!intruderModelReady)buildFallbackIntruder();},4500);
 intruderLoader.load(
- 'https://tevy.dev/models/casual-walker/v1/lod0.glb',
+ './models/casual-walker.glb',
  gltf=>{
   intruderLoadSettled=true;clearTimeout(fallbackTimer);
   const actor=gltf.scene;
