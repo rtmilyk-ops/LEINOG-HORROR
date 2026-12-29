@@ -83,7 +83,7 @@ let lookPointer=null,lx=0,ly=0;look.addEventListener('pointerdown',e=>{e.prevent
 let mobileRun=false;const runButton=document.getElementById('run');runButton.addEventListener('pointerdown',e=>{e.preventDefault();mobileRun=true;runButton.setPointerCapture(e.pointerId)});function stopRun(){mobileRun=false}runButton.addEventListener('pointerup',stopRun);runButton.addEventListener('pointercancel',stopRun);runButton.addEventListener('lostpointercapture',stopRun);
 document.getElementById('interact').addEventListener('pointerdown',e=>e.stopPropagation());document.getElementById('interact').onclick=interact;
 function update(dt){if(!started)return;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)+moveY,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveX;const inputLen=Math.hypot(f,r);if(inputLen>1){f/=inputLen;r/=inputLen}let speed=(keys.ShiftLeft||keys.ShiftRight||mobileRun)?3.3:2.1;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed*dt,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed*dt;
+let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveY,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveX;const inputLen=Math.hypot(f,r);if(inputLen>1){f/=inputLen;r/=inputLen}let speed=(keys.ShiftLeft||keys.ShiftRight||mobileRun)?3.3:2.1;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed*dt,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed*dt;
 let nx=camera.position.x+dx,nz=camera.position.z+dz;
 function blocked(x,z){const radius=.24;return colliders.some(c=>x+radius>c.x-c.hx&&x-radius<c.x+c.hx&&z+radius>c.z-c.hz&&z-radius<c.z+c.hz)}
 if(!blocked(nx,camera.position.z)&&Math.abs(nx)<5.55)camera.position.x=nx;
