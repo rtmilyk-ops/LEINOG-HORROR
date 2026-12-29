@@ -159,7 +159,7 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
   addCollider(x,(z0+z1)/2,.09,len/2);
  }
  for(const x of [-2.35,2.35]){
-  const cuts=x>0?[[9.02,10.08],[11.82,12.88]]:[];
+  const cuts=x>0?[[8.925,10.175],[11.725,12.975]]:[];
   let cursor=7.2;
   for(const cut of cuts){stairWallSegment(x,cursor,cut[0]);cursor=cut[1];}
   stairWallSegment(x,cursor,14.0);
@@ -182,10 +182,12 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  const aptDoorMaterials=[mat(0x3b2c24,.82),mat(0x42464a,.72)];
  function makeApartmentDoor(z,index){
   const x=2.235,leafMat=aptDoorMaterials[index],frameMat=index===0?oakDark:stairMetal;
-  // Casing dimensions fit the 1.06 m wide x 2.20 m high opening.
+  // Casing dimensions fit the 1.25 m wide x 2.20 m high cut-out.
   box(x,1.12,z-.57,.11,2.24,.09,frameMat);
   box(x,1.12,z+.57,.11,2.24,.09,frameMat);
   box(x,2.27,z,.11,.12,1.22,frameMat);
+  // Masonry lintel fills the wall above the door; the opening is not a full-height gap.
+  box(2.35,2.63,z,.18,.54,1.25,stairWall);
   box(x,.035,z,.16,.07,1.08,stairTrim);
   const leaf=new THREE.Group();leaf.position.set(x,0,z-.49);
   const panel=new THREE.Mesh(new THREE.BoxGeometry(.075,2.08,.98),leafMat);
@@ -242,20 +244,23 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
   box(2.16,1.05+i*.35,8.45,.025,.28,.58,mat(0x9b9a91));
   box(2.13,1.05+i*.35,8.45,.015,.045,.08,brass);
  }
- // End wall is split around the 1.50 m exit opening; the opening is genuinely clear.
+ // End wall has a real 1.50 x 2.20 m exit opening and a separate framed window.
  box(-1.58,1.45,13.98,1.55,2.9,.18,stairWall);
- box(1.58,1.45,13.98,1.55,2.9,.18,stairWall);
- addCollider(-1.58,13.98,.775,.09);addCollider(1.58,13.98,.775,.09);
- // A narrow divided stairwell window sits beside the exit, not inside its doorway.
- box(1.62,1.88,13.86,.72,1.35,.055,glass);
- for(const x of [1.27,1.62,1.97])box(x,1.88,13.82,.035,1.42,.05,stairMetal);
- for(const y of [1.20,1.88,2.56])box(1.62,y,13.82,.76,.035,.05,stairMetal);
+ box(.82,1.45,13.98,.44,2.9,.18,stairWall);
+ box(2.18,1.45,13.98,.34,2.9,.18,stairWall);
+ box(1.62,.60,13.98,.72,1.20,.18,stairLower);
+ box(1.62,2.72,13.98,.72,.36,.18,stairWall);
+ addCollider(-1.58,13.98,.775,.09);addCollider(1.62,13.98,.37,.09);
+ box(1.62,1.88,13.86,.65,1.35,.055,glass);
+ for(const x of [1.30,1.62,1.94])box(x,1.88,13.82,.035,1.42,.05,stairMetal);
+ for(const y of [1.20,1.88,2.56])box(1.62,y,13.82,.70,.035,.05,stairMetal);
  box(1.62,.62,13.68,.78,.78,.24,stairMetal);
  for(let i=0;i<7;i++)box(1.35+i*.09,.62,13.54,.035,.62,.08,stairTile);
  // Door surround is dimensioned to the 1.50 x 2.20 m opening; door swings outward.
  box(-.78,1.2,13.72,.12,2.4,.2,oakDark);
  box(.78,1.2,13.72,.12,2.4,.2,oakDark);
  box(0,2.4,13.72,1.68,.14,.2,oakDark);
+ box(0,2.68,13.98,1.62,.44,.18,stairWall);
  const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);
  const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);
  exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
