@@ -280,6 +280,7 @@ stairDoor.map=woodTex.color;stairDoor.bumpMap=woodTex.bump;stairDoor.bumpScale=.
  }
  // Worn plaster repairs are kept clear of the actual door openings.
  for(const [x,z,w,h] of [[-2.245,8.0,.02,.28],[-2.245,12.9,.02,.22]])box(x,1.95,z,w,h,1.0,stairPaint);
+ const stairFallbackStart=scene.children.length;
  // Stair flight runs along the left side, leaving the right/centre escape corridor unobstructed.
  // Nine individually modelled concrete treads with nosings and risers.
  box(-1.42,.035,8.62,1.55,.16,1.25,stairFloor);
@@ -301,6 +302,20 @@ stairDoor.map=woodTex.color;stairDoor.bumpMap=woodTex.bump;stairDoor.bumpScale=.
   rail.position.set(x,1.25,10.55);rail.rotation.x=-.48;scene.add(rail);
   box(x,.12,8.62,.06,.22,1.15,stairTrim);
  }
+
+ // Replace the blockout stair flight with a textured CC0 architectural stair kit when available.
+ const stairFallbackObjects=scene.children.slice(stairFallbackStart);
+ const stairKitLoader=new GLTFLoader();
+ stairKitLoader.load('./models/room-interior-stair-kit.glb',gltf=>{
+  const stairKit=gltf.scene;const bounds=new THREE.Box3().setFromObject(stairKit),size=new THREE.Vector3();bounds.getSize(size);
+  if(size.x>0&&size.y>0&&size.z>0){
+   stairKit.scale.set(3.75/size.x,2.82/size.y,3.05/size.z);
+   const scaled=new THREE.Box3().setFromObject(stairKit);
+   stairKit.position.set(-.72-(scaled.min.x+scaled.max.x)/2,-scaled.min.y,10.55-(scaled.min.z+scaled.max.z)/2);
+   stairKit.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;if(n.material){const mats=Array.isArray(n.material)?n.material:[n.material];for(const m of mats){m.roughness=Math.max(.38,m.roughness??.8);m.needsUpdate=true;}}}});
+   stairFallbackObjects.forEach(o=>scene.remove(o));scene.add(stairKit);
+  }
+ },undefined,error=>console.warn('Detailed stair kit unavailable; keeping procedural stair fallback.',error));
  // Landing, mailboxes with individual slots, electrical meter cabinet and notices.
  box(0,.035,8.35,4.45,.18,1.15,stairFloor);
  box(-2.20,1.42,8.45,.055,1.12,1.35,stairMetal);
