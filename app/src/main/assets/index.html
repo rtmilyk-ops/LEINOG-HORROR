@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>LEINOG HORROR</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08090d;color:#eee;font-family:Arial,sans-serif}canvas{display:block}#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#25252b 0,#090a0e 68%);z-index:5;text-align:center}h1{font-size:clamp(34px,7vw,76px);letter-spacing:.22em;margin:0 0 8px;text-shadow:0 0 25px #9b2535}#sub{color:#aaa;letter-spacing:.18em;margin-bottom:40px}button{background:#651e2a;color:white;border:1px solid #a64b59;padding:14px 28px;font-size:16px;letter-spacing:.12em;border-radius:2px}#hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);color:#ddd;background:#0009;padding:10px 16px;text-align:center;z-index:2}#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff9;z-index:2;display:none}#touch{display:none;position:absolute;inset:0;z-index:3;pointer-events:none}#stick{position:absolute;left:22px;bottom:28px;width:118px;height:118px;border:1px solid #ffffff55;border-radius:50%;pointer-events:auto;background:#ffffff12}#nub{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#ffffff55}#look{position:absolute;right:0;top:0;width:55%;height:75%;pointer-events:auto}#act{position:absolute;right:25px;bottom:35px;pointer-events:auto}#act button{padding:12px 18px;background:#381820cc}#rotate{display:none;position:absolute;inset:0;z-index:9;background:#090a0e;align-items:center;justify-content:center;text-align:center;padding:30px}
+</style></head><body>
+<div id="menu"><h1>LEINOG</h1><div id="sub">HORROR · LEINOG DISTRICT</div><button id="start">НАЧАТЬ</button><p style="color:#777;font-size:12px;margin-top:28px">Для любителей хорроров</p></div>
+<div id="hint">WASD — движение · мышь — осмотр · E — взаимодействие</div><div id="cross"></div>
+<div id="touch"><div id="stick"><div id="nub"></div></div><div id="look"></div><div id="act"><button id="interact">ВЗАИМОДЕЙСТВИЕ</button></div></div><div id="rotate">Поверни телефон горизонтально</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9, thirty=34);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,4);
+const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9aa6bd,0x292027,1.15));
+const lamp=new THREE.PointLight(0xffd5a1,24,13);lamp.position.set(-2,2.6,1);scene.add(lamp);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const wall=mat(0x77716a),floor=mat(0x51483e),wood=mat(0x392b25),fabric=mat(0x393b42),black=mat(0x090a0d),white=mat(0xb7b4ad);
+function cube(x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+cube(0,-.12,0,8,.24,10,floor);cube(0,2.65,-5,8,5.3,.2,wall);cube(-4,2.65,0,.2,5.3,10,wall);cube(4,2.65,0,.2,5.3,10,wall);cube(0,5.3,0,8,.2,10,mat(0x25252a));
+cube(0,1.5,4,8,3,.2,wall); // near partition
+// hallway opening and interior room divisions
+cube(-1.8,1.4,-1.3,.2,2.8,3,wall);cube(1.8,1.4,-1.3,.2,2.8,3,wall);
+cube(-2.9,.48,1.4,1.8,.9,1.1,wood);cube(-2.9,1.05,1.4,1.85,.18,1.15,fabric);
+cube(-2.9,1.5,1.4,1.7,.75,.9,fabric); // sofa
+cube(0,1.15,-4.82,2.2,1.25,.12,black);cube(0,1.15,-4.72,2,.95,.025,mat(0x18232c,.3)); // TV
+cube(0,.45,-4.3,1.2,.7,.55,wood);
+cube(2.7,.45,-3.5,1.3,.9,.7,wood); // kitchen counter
+cube(2.7,1.05,-3.5,1.35,.12,.75,white);
+cube(2.9,1.5,-3.5,.6,.8,.08,mat(0x202329));
+for(let i=0;i<3;i++)cube(-3.1,.5,-3.5+i*1.1,.8,.8,.08,wood);
+const door=cube(0,1.3,3.88,1.1,2.6,.12,wood);
+const killer=new THREE.Group();const coat=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,4,8),black);coat.position.y=1.05;killer.add(coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),mat(0x171719));head.position.y=1.9;killer.add(head);const hood=new THREE.Mesh(new THREE.SphereGeometry(.31,10,8),black);hood.position.set(0,2,.02);killer.add(hood);killer.position.set(0,0,-9);scene.add(killer);
+let yaw=0,pitch=0,started=false,alarm=false,phase=0,phaseT=0,ending=false;
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
+let locked=false;renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
+document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('mousemove',e=>{if(locked){yaw-=e.movementX*.002;pitch=Math.max(-1.2,Math.min(1.2,pitch-e.movementY*.002))}});
+const hint=document.getElementById('hint');
+function say(t){hint.textContent=t;hint.style.display='block';}
+function interact(){if(!started)return; if(camera.position.distanceTo(new THREE.Vector3(-2.9,1.6,1.4))<2.5&&!alarm){alarm=true;phase=1;phaseT=0;say('Телевизор: ЭКСТРЕННОЕ ОПОВЕЩЕНИЕ. В районе замечен опасный мужчина. Не открывайте дверь.');}else if(ending){location.reload()}else say('Здесь пока нечего делать. Осмотрись.');}
+document.getElementById('start').onclick=()=>{document.getElementById('menu').style.display='none';started=true;document.getElementById('cross').style.display='block';say('21:40 · Зимний вечер. Ты дома. Осмотрись.');if(matchMedia('(pointer:coarse)').matches)document.getElementById('touch').style.display='block'};
+const stick=document.getElementById('stick'),nub=document.getElementById('nub'),look=document.getElementById('look');let moveX=0,moveY=0,lastX=0,lastY=0;
+stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);lastX=e.clientX;lastY=e.clientY});stick.addEventListener('pointermove',e=>{if(e.buttons){let dx=e.clientX-lastX,dy=e.clientY-lastY;moveX=Math.max(-1,Math.min(1,dx/38));moveY=Math.max(-1,Math.min(1,dy/38));nub.style.transform=`translate(${moveX*28}px,${moveY*28}px)`}});stick.addEventListener('pointerup',()=>{moveX=moveY=0;nub.style.transform=''});
+let lx=0,ly=0;look.addEventListener('pointerdown',e=>{lx=e.clientX;ly=e.clientY;look.setPointerCapture(e.pointerId)});look.addEventListener('pointermove',e=>{if(e.buttons){yaw-=(e.clientX-lx)*.006;pitch=Math.max(-1,Math.min(1,pitch-(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY}});
+document.getElementById('interact').onclick=interact;
+function update(dt){if(!started)return;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+let f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-moveY,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+moveX;let speed=keys.ShiftLeft?3.3:2.1;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*r)*speed*dt,dz=(-Math.cos(yaw)*f+Math.sin(yaw)*r)*speed*dt;
+let nx=camera.position.x+dx,nz=camera.position.z+dz;if(Math.abs(nx)<3.65)camera.position.x=nx;if(nz>-4.45&&nz<3.55)camera.position.z=nz;camera.position.y=1.65;
+if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>7){phase=2;phaseT=0;killer.position.set(0,0,-4.1);say('Слышны шаги в подъезде. Кто-то вошёл в дом.');}else if(phase===2&&phaseT>8){phase=3;phaseT=0;killer.position.set(0,0,2.9);say('Шаги остановились за входной дверью.');}else if(phase===3&&phaseT>5){phase=4;phaseT=0;say('Дверь открылась. Он ищет тебя в квартире.');}else if(phase===4){let target=new THREE.Vector3(camera.position.x,0,camera.position.z);let dir=target.clone().sub(killer.position);if(dir.length()>1.4){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z)}else if(phaseT>18){ending=true;say('КОНЕЦ ДЕМО · Перезапусти игру, чтобы попробовать другой путь.');}}}
+}
+let prev=performance.now();function loop(t){let dt=Math.min(.04,(t-prev)/1000);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);document.getElementById('rotate').style.display=innerHeight>innerWidth?'flex':'none'}addEventListener('resize',resize);resize();
+</script></body></html>
