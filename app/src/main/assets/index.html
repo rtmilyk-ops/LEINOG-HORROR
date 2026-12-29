@@ -83,8 +83,10 @@ function panelDoor(x,z,rot=0,variant=0){
  const alongX=Math.abs(Math.cos(rot))>.7;
  const collider={x,z,hx:alongX?.48:.10,hz:alongX?.10:.48};
  const openAngle=(variant%2===0?1:-1)*1.12;
- hinge.rotation.y=openAngle*.72;
- doorObjects.push({g,hinge,collider,open:true,openAngle,variant});
+ // Doors start shut and block the actual doorway until opened.
+ hinge.rotation.y=0;
+ doorObjects.push({g,hinge,collider,open:false,openAngle,variant});
+ colliders.push(collider);
 }
 function base(x,z,sx,sz){dbox(x,.13,z,sx,.16,sz,trim);}
 // House shell and properly sized front entrance opening.
@@ -271,8 +273,9 @@ stairTrim.map=woodTex.color;stairTrim.bumpMap=woodTex.bump;stairTrim.bumpScale=.
   const handle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),brass);handle.position.set(-.105,1.02,.88);hinge.add(handle);
   const peephole=new THREE.Mesh(new THREE.CircleGeometry(.032,14),steel);peephole.position.set(-.048,1.70,.53);peephole.rotation.y=-Math.PI/2;hinge.add(peephole);
   const collider={x:2.35,z,hx:.12,hz:.53},openAngle=variant===0?1.15:-1.15;
-  hinge.rotation.y=openAngle*.72;
-  doorObjects.push({g,hinge,collider,open:true,openAngle});
+  hinge.rotation.y=0;
+  doorObjects.push({g,hinge,collider,open:false,openAngle});
+  colliders.push(collider);
   // Frame, threshold and wall-mounted number plate.
   box(2.235,1.12,z-.57,.11,2.24,.09,variant===0?oakDark:stairMetal);
   box(2.235,1.12,z+.57,.11,2.24,.09,variant===0?oakDark:stairMetal);
@@ -495,7 +498,7 @@ function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz});}
  [5.05,-6.15,.78,.7],[3,-5.85,.42,.42],
  [-1.35,5.25,.42,.25],[1.28,4.9,.2,.55]
 ].forEach(v=>addCollider(...v));
-// Door leaves are solid. The main entrance collider is removed only while the door swings open.
+// The exterior entrance remains a separate animated door; interior doors register their own colliders above.
 const entranceCollider={x:0,z:7.02,hx:.68,hz:.16};colliders.push(entranceCollider);
 
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
@@ -514,7 +517,11 @@ function finishEnding(kind){ending=true;const p=camera.position.clone(),py=yaw,p
 let sitting=false;
 function interact(){
  if(!started||cutscene)return;
- const nearbyDoor=doorObjects.find(d=>camera.position.distanceTo(new THREE.Vector3(d.g.position.x,0,d.g.position.z))<1.55);
+ const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
+ const nearbyDoor=doorObjects
+  .map(d=>{const px=d.g.position.x-camera.position.x,pz=d.g.position.z-camera.position.z,dist=Math.hypot(px,pz);return {d,dist,facing:dist>0?((px*fx+pz*fz)/dist):1};})
+  .filter(v=>v.dist<1.8&&v.facing>.18)
+  .sort((a,b)=>a.dist-b.dist)[0]?.d;
  if(nearbyDoor){
   nearbyDoor.open=!nearbyDoor.open;
   nearbyDoor.hinge.rotation.y=nearbyDoor.open?nearbyDoor.openAngle:0;
