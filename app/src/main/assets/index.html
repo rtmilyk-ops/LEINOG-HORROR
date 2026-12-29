@@ -225,16 +225,43 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);trunk.position.set(x,1,z);scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));crown.position.set(x,2.2+j*.75,z);scene.add(crown);}}
  for(let i=0;i<3;i++)box(4.7,.14,4.9+i*.45,.34,.28,.34,mat(0x5c604c));
 
-// Imported, rigged human character. The source GLB is CC0 and includes idle/walk/look-around clips.
+// Imported human model with a guaranteed local fallback so the intruder never disappears.
 const killer=new THREE.Group();
 killer.position.set(0,0,12.8);
-killer.rotation.y=Math.PI; // imported model faces +Z; the entry approach is toward -Z.
+killer.rotation.y=Math.PI;
 scene.add(killer);
 let intruderMixer=null,intruderActions={},intruderModelReady=false;
+let fallbackIntruder=null;
+function buildFallbackIntruder(){
+ if(fallbackIntruder)return;
+ const root=new THREE.Group();
+ const coat=mat(0x17191d,.96),coatEdge=mat(0x292b30,.9),pants=mat(0x24262b,.98),skin=mat(0x8a776b,.9),shoe=mat(0x0b0c0f,.9);
+ const sphere=(parent,x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o;};
+ const capsule=(parent,x,y,z,r,len,m)=>{const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,12),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;};
+ // Long winter coat, hood, shoulders, trousers and articulated limbs; used only if the asset server fails.
+ capsule(root,0,1.12,0,.235,.55,coat);
+ sphere(root,0,1.78,0,.17,.205,.16,coat);
+ sphere(root,0,1.78,.095,.105,.12,.075,coatEdge);
+ const torso=capsule(root,0,1.1,-.012,.245,.52,coat);
+ const leftArm=new THREE.Group();leftArm.position.set(-.29,1.48,0);root.add(leftArm);
+ capsule(leftArm,0,-.22,0,.09,.29,coat);capsule(leftArm,0,-.57,.015,.072,.23,coatEdge);sphere(leftArm,0,-.76,.02,.075,.09,.07,skin);
+ const rightArm=new THREE.Group();rightArm.position.set(.29,1.48,0);root.add(rightArm);
+ capsule(rightArm,0,-.22,0,.09,.29,coat);capsule(rightArm,0,-.57,.015,.072,.23,coatEdge);sphere(rightArm,0,-.76,.02,.075,.09,.07,skin);
+ const leftLeg=new THREE.Group();leftLeg.position.set(-.125,.72,0);root.add(leftLeg);
+ capsule(leftLeg,0,-.25,0,.105,.34,pants);capsule(leftLeg,0,-.57,.015,.085,.25,pants);sphere(leftLeg,0,-.73,.075,.11,.075,.19,shoe);
+ const rightLeg=new THREE.Group();rightLeg.position.set(.125,.72,0);root.add(rightLeg);
+ capsule(rightLeg,0,-.25,0,.105,.34,pants);capsule(rightLeg,0,-.57,.015,.085,.25,pants);sphere(rightLeg,0,-.73,.075,.11,.075,.19,shoe);
+ root.scale.setScalar(.94);
+ root.userData={leftArm,rightArm,leftLeg,rightLeg,walk:false,clock:0};
+ killer.add(root);fallbackIntruder=root;
+}
 const intruderLoader=new GLTFLoader();
+let intruderLoadSettled=false;
+const fallbackTimer=setTimeout(()=>{if(!intruderModelReady)buildFallbackIntruder();},4500);
 intruderLoader.load(
  'https://tevy.dev/models/casual-walker/v1/lod0.glb',
  gltf=>{
+  intruderLoadSettled=true;clearTimeout(fallbackTimer);
   const actor=gltf.scene;
   const bounds=new THREE.Box3().setFromObject(actor);
   const height=bounds.max.y-bounds.min.y;
@@ -245,37 +272,30 @@ intruderLoader.load(
    if(!node.isMesh)return;
    node.castShadow=true;node.receiveShadow=true;
    if(Array.isArray(node.material))node.material=node.material.map(m=>m.clone());
-   else node.material=node.material.clone();
-   const mats=Array.isArray(node.material)?node.material:[node.material];
-   for(const m of mats){
-    const n=(m.name||'').toLowerCase();
-    if(m.color && /(shirt|hood|top|jacket|sweat)/.test(n))m.color.set(0x17191d);
-    if(m.color && /(pants|jean|trouser)/.test(n))m.color.set(0x24262b);
-    if(m.color && /(shoe|trainer|sneaker)/.test(n))m.color.set(0x101114);
+   else if(node.material)node.material=node.material.clone();
+   const mats=Array.isArray(node.material)?node.material:(node.material?[node.material]:[]);
+   for(const m of mats){const n=(m.name||'').toLowerCase();
+    if(m.color&&/(shirt|hood|top|jacket|sweat)/.test(n))m.color.set(0x17191d);
+    if(m.color&&/(pants|jean|trouser)/.test(n))m.color.set(0x24262b);
+    if(m.color&&/(shoe|trainer|sneaker)/.test(n))m.color.set(0x101114);
    }
   });
+  if(fallbackIntruder){killer.remove(fallbackIntruder);fallbackIntruder=null;}
   killer.add(actor);
   intruderMixer=new THREE.AnimationMixer(actor);
-  for(const clip of gltf.animations){
-   const key=clip.name.toLowerCase().replace(/[^a-z]/g,'');
-   intruderActions[key]=intruderMixer.clipAction(clip);
-  }
+  for(const clip of gltf.animations){const key=clip.name.toLowerCase().replace(/[^a-z]/g,'');intruderActions[key]=intruderMixer.clipAction(clip);}
   let currentIntruderAction='';
-  const playNamed=(name)=>{
+  const playNamed=name=>{
    const action=intruderActions[name];
    if(!action)return false;
-   if(currentIntruderAction===name && action.isRunning())return true;
+   if(currentIntruderAction===name&&action.isRunning())return true;
    Object.values(intruderActions).forEach(a=>a.stop());
-   action.reset().fadeIn(.2).play();
-   currentIntruderAction=name;
-   return true;
+   action.reset().fadeIn(.2).play();currentIntruderAction=name;return true;
   };
-  playNamed('idle');
-  killer.userData.play=playNamed;
-  intruderModelReady=true;
+  playNamed('idle');killer.userData.play=playNamed;intruderModelReady=true;
  },
  undefined,
- error=>{console.error('Intruder GLB load failed:',error);say('Не удалось загрузить модель персонажа. Проверь интернет.');}
+ error=>{intruderLoadSettled=true;clearTimeout(fallbackTimer);console.error('Intruder GLB load failed:',error);buildFallbackIntruder();}
 );
 let routeIndex=0,routeWait=0;
 const intruderRoute=[new THREE.Vector3(0,0,7.85),new THREE.Vector3(0,0,5.1),new THREE.Vector3(-2.1,0,2.8),new THREE.Vector3(-3.7,0,1.5),new THREE.Vector3(-2.0,0,-1.0),new THREE.Vector3(1.8,0,-1.2),new THREE.Vector3(3.8,0,-3.0),new THREE.Vector3(2.7,0,-4.7)];
@@ -343,8 +363,8 @@ function blocked(x,z){const radius=.27;return colliders.some(c=>x+radius>c.x-c.h
 if(!blocked(nx,camera.position.z)&&Math.abs(nx)<10)camera.position.x=nx;
 if(!blocked(camera.position.x,nz)&&nz<21&&nz>-6.55)camera.position.z=nz;
 camera.position.y=sitting?1.05:1.65;
-if(intruderMixer)intruderMixer.update(dt);
-if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За окном слышны шаги. Кто-то приближается к крыльцу.');}else if(phase===2){killer.position.z-=dt*.62;killer.rotation.y=Math.PI;if(killer.userData.play)killer.userData.play('walk');if(killer.position.z<=7.65){killer.position.z=7.65;phase=3;phaseT=0;frontDoor.rotation.y=-.9;const doorIndex=colliders.indexOf(entranceCollider);if(doorIndex>=0)colliders.splice(doorIndex,1);say('Незнакомец открывает входную дверь.');}}else if(phase===3&&phaseT>3.5){phase=4;phaseT=0;killer.position.z=6.25;const p=camera.position.clone(),py=yaw,pp=pitch;playCutscene([{pos:[0,1.65,4.4],yaw:0,pitch:0,duration:1.0,text:'Дверная ручка медленно опускается…'},{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.0,text:'Он вошёл.'}],()=>say('Скрип половиц приближается. Он ищет тебя по комнатам.'));}else if(phase===4){if(camera.position.x>2.65&&camera.position.z< -4.2){phase=5;phaseT=0;say('Ты запираешься в ванной и стараешься не шуметь.');}else if(camera.position.x< -4.7&&camera.position.z>4.7){phase=6;phaseT=0;say('Ты прячешься на балконе за вещами. Не двигайся.');}else if(killer.position.z>2.6){killer.position.z-=dt*.5;killer.rotation.y=Math.PI;if(killer.userData.play)killer.userData.play('walk');}else{let target=new THREE.Vector3(camera.position.x,0,camera.position.z),waypoint=target.clone();if(target.z>-2.1&&target.x< -2.4&&killer.position.z<4.35)waypoint.set(-2.5,0,4.5);else if(target.z>-2.1&&target.x>2.4&&killer.position.z<4.35)waypoint.set(2.5,0,4.5);else if(target.z< -2.1&&killer.position.z>-4.0)waypoint.set(0,0,-4.6);else if(target.z< -2.1&&target.x< -2.4&&killer.position.x>-2.5)waypoint.set(-3,0,-4.6);else if(target.z< -2.1&&target.x>2.4&&killer.position.x<2.5)waypoint.set(3,0,-4.6);let dir=waypoint.clone().sub(killer.position);if(dir.length()>1.4){dir.normalize();killer.position.addScaledVector(dir,dt*.42);killer.rotation.y=Math.atan2(dir.x,dir.z);if(killer.userData.play)killer.userData.play('walk');}else if(phaseT>24){ending=true;say('ТЕБЯ НАШЛИ · Конец этой попытки. Нажми E для перезапуска.');}}}else if(phase===5||phase===6){const target=new THREE.Vector3(phase===5?-3.0:-1.2,0,6.9);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
+if(intruderMixer)intruderMixer.update(dt);if(fallbackIntruder){const a=fallbackIntruder.userData;a.clock+=dt;const swing=a.walk?Math.sin(a.clock*8)*.48:Math.sin(a.clock*1.2)*.025;a.leftLeg.rotation.x=swing;a.rightLeg.rotation.x=-swing;a.leftArm.rotation.x=-swing*.72;a.rightArm.rotation.x=swing*.72;}
+if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За окном слышны шаги. Кто-то приближается к крыльцу.');}else if(phase===2){killer.position.z-=dt*.62;killer.rotation.y=Math.PI;if(killer.userData.play)killer.userData.play('walk');if(fallbackIntruder)fallbackIntruder.userData.walk=true;if(killer.position.z<=7.65){killer.position.z=7.65;phase=3;phaseT=0;frontDoor.rotation.y=-.9;const doorIndex=colliders.indexOf(entranceCollider);if(doorIndex>=0)colliders.splice(doorIndex,1);say('Незнакомец открывает входную дверь.');}}else if(phase===3&&phaseT>3.5){phase=4;phaseT=0;killer.position.z=6.25;const p=camera.position.clone(),py=yaw,pp=pitch;playCutscene([{pos:[0,1.65,4.4],yaw:0,pitch:0,duration:1.0,text:'Дверная ручка медленно опускается…'},{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.0,text:'Он вошёл.'}],()=>say('Скрип половиц приближается. Он ищет тебя по комнатам.'));}else if(phase===4){if(camera.position.x>2.65&&camera.position.z< -4.2){phase=5;phaseT=0;say('Ты запираешься в ванной и стараешься не шуметь.');}else if(camera.position.x< -4.7&&camera.position.z>4.7){phase=6;phaseT=0;say('Ты прячешься на балконе за вещами. Не двигайся.');}else if(killer.position.z>2.6){killer.position.z-=dt*.5;killer.rotation.y=Math.PI;if(killer.userData.play)killer.userData.play('walk');if(fallbackIntruder)fallbackIntruder.userData.walk=true;}else{let target=new THREE.Vector3(camera.position.x,0,camera.position.z),waypoint=target.clone();if(target.z>-2.1&&target.x< -2.4&&killer.position.z<4.35)waypoint.set(-2.5,0,4.5);else if(target.z>-2.1&&target.x>2.4&&killer.position.z<4.35)waypoint.set(2.5,0,4.5);else if(target.z< -2.1&&killer.position.z>-4.0)waypoint.set(0,0,-4.6);else if(target.z< -2.1&&target.x< -2.4&&killer.position.x>-2.5)waypoint.set(-3,0,-4.6);else if(target.z< -2.1&&target.x>2.4&&killer.position.x<2.5)waypoint.set(3,0,-4.6);let dir=waypoint.clone().sub(killer.position);if(dir.length()>1.4){dir.normalize();killer.position.addScaledVector(dir,dt*.42);killer.rotation.y=Math.atan2(dir.x,dir.z);if(killer.userData.play)killer.userData.play('walk');if(fallbackIntruder)fallbackIntruder.userData.walk=true;}else if(phaseT>24){ending=true;say('ТЕБЯ НАШЛИ · Конец этой попытки. Нажми E для перезапуска.');}}}else if(phase===5||phase===6){const target=new THREE.Vector3(phase===5?-3.0:-1.2,0,6.9);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
 }
 let prev=performance.now();function loop(t){let dt=Math.min(.04,(t-prev)/1000);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);document.getElementById('rotate').style.display=innerHeight>innerWidth?'flex':'none'}addEventListener('resize',resize);resize();
