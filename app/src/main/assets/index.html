@@ -35,6 +35,8 @@ floor.map=tex(g=>{g.fillStyle='#554638';g.fillRect(0,0,512,512);for(let y=0;y<51
 plaster.map=tex(g=>{g.fillStyle='#b6a78f';g.fillRect(0,0,512,512);for(let x=0;x<512;x+=32){g.fillStyle='rgba(77,57,44,.16)';g.fillRect(x,0,2,512);g.fillStyle='rgba(255,238,208,.2)';g.fillRect(x+3,0,2,512);}for(let y=24;y<512;y+=64)for(let x=16;x<512;x+=64){g.strokeStyle='rgba(92,68,52,.18)';g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.stroke();}},2,1);plaster.color.set(0xffffff);
 tile.map=tex(g=>{g.fillStyle='#b9bbb5';g.fillRect(0,0,512,512);g.strokeStyle='#858984';g.lineWidth=4;for(let x=0;x<=512;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,512);g.stroke();}for(let y=0;y<=512;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}},2,2);tile.color.set(0xffffff);
 const oak=mat(0x60432f),oakDark=mat(0x38271e),trim=mat(0x30251f),linen=mat(0xbab09f),sofa=mat(0x4b4541),cushion=mat(0x655950),ceramic=mat(0xd8d5ca),steel=mat(0x747a7b,.38),brass=mat(0x9a7847,.32),rug=mat(0x55413b);
+const doorObjects=[];
+const doorSkins=[oak,mat(0x41484a,.82),mat(0x56382d,.86),mat(0x625443,.9)];
 function detailedTexture(kind,base,rx=1,ry=1){
  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
  let seed=kind.length*917+43;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -58,7 +60,30 @@ fabric.map=fabricTex.color;fabric.bumpMap=fabricTex.bump;fabric.bumpScale=.06;
 function dbox(x,y,z,sx,sy,sz,m){return box(x,y,z,sx,sy,sz,m,false)}
 function cyl(x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o;}
 function frame(x,z,horizontal=true,w=1.02){if(horizontal){dbox(x-w/2-.07,1.09,z,.12,2.18,.2,oakDark);dbox(x+w/2+.07,1.09,z,.12,2.18,.2,oakDark);dbox(x,2.22,z,w+.26,.16,.22,oakDark);}else{dbox(x,1.09,z-w/2-.07,.2,2.18,.12,oakDark);dbox(x,1.09,z+w/2+.07,.2,2.18,.12,oakDark);dbox(x,2.22,z,.22,.16,w+.26,oakDark);}}
-function panelDoor(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;const leaf=new THREE.Mesh(new THREE.BoxGeometry(.92,2.1,.10),oak);leaf.position.y=1.05;g.add(leaf);for(const y of [.48,1.55]){const p=new THREE.Mesh(new THREE.BoxGeometry(.66,.7,.025),oakDark);p.position.set(0,y,-.06);g.add(p);const q=new THREE.Mesh(new THREE.BoxGeometry(.57,.61,.02),oak);q.position.set(0,y,-.078);g.add(q);}const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);knob.position.set(.34,1.02,-.1);g.add(knob);scene.add(g);}
+function panelDoor(x,z,rot=0,variant=0){
+ const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+ const hinge=new THREE.Group();hinge.position.set(-.46,0,0);g.add(hinge);
+ const skin=doorSkins[variant%doorSkins.length];
+ const leaf=new THREE.Mesh(new THREE.BoxGeometry(.92,2.1,.105),skin);leaf.position.set(.46,1.05,0);leaf.castShadow=true;hinge.add(leaf);
+ const detailMat=variant===1?steel:oakDark;
+ for(const y of [.46,1.52]){
+  const border=new THREE.Mesh(new THREE.BoxGeometry(.70,.76,.028),detailMat);border.position.set(.46,y,-.064);hinge.add(border);
+  const inset=new THREE.Mesh(new THREE.BoxGeometry(.62,.68,.018),skin);inset.position.set(.46,y,-.083);hinge.add(inset);
+  const bevel=new THREE.Mesh(new THREE.BoxGeometry(.56,.012,.012),brass);bevel.position.set(.46,y-.33,-.096);hinge.add(bevel);
+ }
+ for(const y of [.30,1.02,1.78]){
+  const strap=new THREE.Mesh(new THREE.BoxGeometry(.075,.16,.035),brass);strap.position.set(.08,y,-.075);hinge.add(strap);
+ }
+ const lock=new THREE.Mesh(new THREE.BoxGeometry(.12,.26,.035),detailMat);lock.position.set(.79,1.02,-.072);hinge.add(lock);
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.052,14,10),brass);knob.position.set(.82,1.02,-.12);hinge.add(knob);
+ const peephole=new THREE.Mesh(new THREE.CircleGeometry(.035,16),steel);peephole.position.set(.46,1.68,-.058);hinge.add(peephole);
+ const numberPlate=new THREE.Mesh(new THREE.BoxGeometry(.20,.12,.025),brass);numberPlate.position.set(.46,1.94,-.07);hinge.add(numberPlate);
+ const alongX=Math.abs(Math.cos(rot))>.7;
+ const collider={x,z,hx:alongX?.48:.10,hz:alongX?.10:.48};
+ const openAngle=(variant%2===0?1:-1)*1.12;
+ hinge.rotation.y=openAngle*.72;
+ doorObjects.push({g,hinge,collider,open:true,openAngle,variant});
+}
 function base(x,z,sx,sz){dbox(x,.13,z,sx,.16,sz,trim);}
 // House shell and properly sized front entrance opening.
 box(0,-.14,0,12,.28,14,floor);wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);
@@ -72,8 +97,8 @@ for(const z of [-3.5,0,3.5])dbox(0,2.9,z,11.7,.12,.14,oakDark);
 wall(-2.08,-.15,.16,1.65);wall(-2.08,2.72,.16,1.15);wall(2.08,-.15,.16,1.65);wall(2.08,2.72,.16,1.15);
 wall(-5.35,-2.12,1.3,.16);wall(-2.75,-2.12,1.3,.16);wall(2.75,-2.12,1.3,.16);wall(5.35,-2.12,1.3,.16);
 wall(0,-4.72,.16,4.45);wall(2.75,-4.12,1.3,.16);wall(5.35,-4.12,1.3,.16);
-frame(-2.08,1.28,false);panelDoor(-2.08,1.28,1.12);frame(2.08,1.28,false);panelDoor(2.08,1.28,-1.12);
-frame(-4.02,-2.12,true);panelDoor(-4.02,-2.12,.12);frame(4.02,-2.12,true);panelDoor(4.02,-2.12,Math.PI-.12);frame(4.02,-4.12,true);panelDoor(4.02,-4.12,Math.PI-.12);
+frame(-2.08,1.28,false);panelDoor(-2.08,1.28,1.12,0);frame(2.08,1.28,false);panelDoor(2.08,1.28,-1.12,1);
+frame(-4.02,-2.12,true);panelDoor(-4.02,-2.12,.12,2);frame(4.02,-2.12,true);panelDoor(4.02,-2.12,Math.PI-.12,3);frame(4.02,-4.12,true);panelDoor(4.02,-4.12,Math.PI-.12,1);
 // Entrance hall: runner, shoe cabinet, hooks and radiator.
 dbox(0,.025,4.45,1.55,.045,3.5,rug);for(let i=0;i<5;i++)dbox(-.58+i*.29,.052,4.45,.018,.012,3.25,brass);
 dbox(-1.35,.55,5.25,.72,1.05,.42,oakDark);dbox(-1.35,1.1,5.25,.76,.08,.46,oak);
@@ -195,6 +220,10 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  const stairWall=mat(0x827c72,.94),stairLower=mat(0x514b45,.92),stairFloor=mat(0x69645d,.96),handrail=mat(0x25292c,.48);
  const stairTile=mat(0x77766f,.88),stairDoor=mat(0x30251f,.9),stairMetal=mat(0x343a3d,.52);
  const stairCeiling=mat(0x4a4742,.98),stairTrim=mat(0x292522,.9),stairPaint=mat(0x9b958a,.96);
+stairWall.map=wallTex.color;stairWall.bumpMap=wallTex.bump;stairWall.bumpScale=.055;
+stairFloor.map=concreteTex.color;stairFloor.bumpMap=concreteTex.bump;stairFloor.bumpScale=.04;
+stairDoor.map=woodTex.color;stairDoor.bumpMap=woodTex.bump;stairDoor.bumpScale=.035;
+
  // Side walls and lower tiled bands are split around the real 1.25 m door openings.
  function stairWallSegment(x,z0,z1,material=stairWall){
   const len=z1-z0;if(len<=0)return;
@@ -422,6 +451,15 @@ function finishEnding(kind){ending=true;const p=camera.position.clone(),py=yaw,p
 let sitting=false;
 function interact(){
  if(!started||cutscene)return;
+ const nearbyDoor=doorObjects.find(d=>camera.position.distanceTo(new THREE.Vector3(d.g.position.x,0,d.g.position.z))<1.55);
+ if(nearbyDoor){
+  nearbyDoor.open=!nearbyDoor.open;
+  nearbyDoor.hinge.rotation.y=nearbyDoor.open?nearbyDoor.openAngle:0;
+  const idx=colliders.indexOf(nearbyDoor.collider);
+  if(nearbyDoor.open){if(idx>=0)colliders.splice(idx,1);say('Дверь открыта.');}
+  else{if(idx<0)colliders.push(nearbyDoor.collider);say('Дверь закрыта.');}
+  return;
+ }
  const sofaPos=new THREE.Vector3(-4.15,0,3.45);
  const curtainPos=new THREE.Vector3(-4.2,1.5,6.48);
  if(camera.position.distanceTo(sofaPos)<2.25&&!alarm&&!sitting){
