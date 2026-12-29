@@ -105,8 +105,10 @@ dbox(-1.35,.55,5.25,.72,1.05,.42,oakDark);dbox(-1.35,1.1,5.25,.76,.08,.46,oak);
 for(let i=0;i<3;i++){dbox(-1.58+i*.22,1.36,5.02,.04,.25,.04,brass);cyl(-1.58+i*.22,1.48,5.02,.055,.055,.07,brass);}
 dbox(1.28,.72,4.9,.14,1,1,steel);for(let i=0;i<7;i++)dbox(1.2+i*.025,.72,4.9,.015,.78,.82,oakDark);
 // Living room: layered sofa, coffee table, television, bookcase, pictures and lamp.
-dbox(-4.05,.025,2.55,3.25,.045,2,rug);dbox(-4.15,.42,3.55,2.5,.72,1,sofa);dbox(-4.15,.91,3.95,2.55,.72,.25,sofa);
-for(const x of [-5.25,-4.15,-3.05]){dbox(x,.93,3.45,.78,.2,.78,cushion);dbox(x,.6,3,.18,.7,.18,oakDark);}
+dbox(-4.05,.025,2.55,3.25,.045,2,rug);
+const sofaFallbackObjects=[];
+sofaFallbackObjects.push(dbox(-4.15,.42,3.55,2.5,.72,1,sofa),dbox(-4.15,.91,3.95,2.55,.72,.25,sofa));
+for(const x of [-5.25,-4.15,-3.05]){sofaFallbackObjects.push(dbox(x,.93,3.45,.78,.2,.78,cushion),dbox(x,.6,3,.18,.7,.18,oakDark));}
 dbox(-3.95,.34,1.62,1.55,.55,.88,oakDark);dbox(-3.95,.64,1.62,1.62,.09,.94,oak);
 for(const x of [-4.55,-3.35])for(const z of [1.28,1.96])dbox(x,.13,z,.08,.26,.08,oakDark);
 dbox(-4.05,1.55,-.15,2,1.18,.13,dark);dbox(-4.05,1.55,-.065,1.82,.98,.025,mat(0x18232a,.22));dbox(-4.05,.48,-.15,2.25,.82,.58,oakDark);
@@ -136,28 +138,38 @@ function drawTV(){
 const tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.colorSpace=THREE.SRGBColorSpace;
 const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.82,.98),new THREE.MeshBasicMaterial({map:tvTexture}));
 tvScreen.position.set(-4.05,1.55,-.035);scene.add(tvScreen);drawTV();
-// Sofa detailing: padded arms, stitched seams, cushions, piping and wooden feet.
+// Detailed fallback sofa stays visible if the textured model fails to load.
 for(const x of [-5.48,-2.82]){
- dbox(x,.58,3.55,.34,.78,1.12,sofa);
- dbox(x,.98,3.55,.37,.08,1.13,cushion);
- for(const z of [3.12,3.98])dbox(x,.16,z,.11,.28,.11,oakDark);
+ sofaFallbackObjects.push(dbox(x,.58,3.55,.34,.78,1.12,sofa));
+ sofaFallbackObjects.push(dbox(x,.98,3.55,.37,.08,1.13,cushion));
+ for(const z of [3.12,3.98])sofaFallbackObjects.push(dbox(x,.16,z,.11,.28,.11,oakDark));
 }
 for(const x of [-5.02,-4.15,-3.28]){
- dbox(x,.82,3.34,.72,.12,.68,cushion);
- dbox(x,.91,3.02,.62,.035,.035,linen);
+ sofaFallbackObjects.push(dbox(x,.82,3.34,.72,.12,.68,cushion));
+ sofaFallbackObjects.push(dbox(x,.91,3.02,.62,.035,.035,linen));
 }
-for(const z of [3.08,4.02])dbox(-4.15,.55,z,2.15,.035,.035,oakDark);
-// Deep upholstered sofa construction: individual seat/back pads, seams, piping and tufting.
+for(const z of [3.08,4.02])sofaFallbackObjects.push(dbox(-4.15,.55,z,2.15,.035,.035,oakDark));
 for(const x of [-5.05,-4.15,-3.25]){
- const seat=new THREE.Mesh(new THREE.BoxGeometry(.78,.24,.84),sofa);seat.position.set(x,.73,3.38);seat.castShadow=true;scene.add(seat);
- const back=new THREE.Mesh(new THREE.BoxGeometry(.78,.78,.22),sofa);back.position.set(x,1.03,3.91);back.rotation.x=-.12;back.castShadow=true;scene.add(back);
- for(const z of [3.02,3.74])dbox(x,.84,z,.7,.018,.018,linen);
- for(const y of [.92,1.12]){const tuft=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),brass);tuft.position.set(x,y,3.78);scene.add(tuft);}
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.78,.24,.84),sofa);seat.position.set(x,.73,3.38);seat.castShadow=true;scene.add(seat);sofaFallbackObjects.push(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.78,.78,.22),sofa);back.position.set(x,1.03,3.91);back.rotation.x=-.12;back.castShadow=true;scene.add(back);sofaFallbackObjects.push(back);
+ for(const z of [3.02,3.74])sofaFallbackObjects.push(dbox(x,.84,z,.7,.018,.018,linen));
+ for(const y of [.92,1.12]){const tuft=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),brass);tuft.position.set(x,y,3.78);scene.add(tuft);sofaFallbackObjects.push(tuft);}
 }
 for(const x of [-5.38,-2.92]){
- const arm=new THREE.Mesh(new THREE.BoxGeometry(.34,.78,1.08),sofa);arm.position.set(x,.72,3.5);arm.castShadow=true;scene.add(arm);
- const armTop=new THREE.Mesh(new THREE.BoxGeometry(.36,.08,1.1),cushion);armTop.position.set(x,1.13,3.5);scene.add(armTop);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.34,.78,1.08),sofa);arm.position.set(x,.72,3.5);arm.castShadow=true;scene.add(arm);sofaFallbackObjects.push(arm);
+ const armTop=new THREE.Mesh(new THREE.BoxGeometry(.36,.08,1.1),cushion);armTop.position.set(x,1.13,3.5);scene.add(armTop);sofaFallbackObjects.push(armTop);
 }
+const sofaLoader=new GLTFLoader();
+sofaLoader.load('./models/haven-sofa.glb',gltf=>{
+ const model=gltf.scene;const raw=new THREE.Box3().setFromObject(model),rawSize=new THREE.Vector3();raw.getSize(rawSize);
+ if(rawSize.x>0&&rawSize.y>0&&rawSize.z>0){
+  model.scale.set(2.42/rawSize.x,.96/rawSize.y,1.02/rawSize.z);model.rotation.y=Math.PI;
+  const bounds=new THREE.Box3().setFromObject(model);
+  model.position.set(-4.15-(bounds.min.x+bounds.max.x)/2,-bounds.min.y,3.55-(bounds.min.z+bounds.max.z)/2);
+  model.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});
+  sofaFallbackObjects.forEach(o=>scene.remove(o));scene.add(model);
+ }
+},undefined,error=>console.warn('Textured sofa model unavailable; keeping detailed fallback.',error));
 // Kitchen: cabinets, counter, sink, refrigerator and dining table.
 dbox(4.45,.48,3.45,2.55,.92,.82,oakDark);dbox(4.45,.98,3.45,2.62,.13,.9,ceramic);
 for(let i=0;i<4;i++){dbox(3.48+i*.64,1.78,3.45,.58,.92,.38,oak);dbox(3.48+i*.64,1.3,3.245,.48,.035,.025,brass);}
