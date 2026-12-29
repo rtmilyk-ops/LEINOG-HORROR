@@ -19,7 +19,7 @@
     },
     "files": [
       "desktop/**/*",
-      "app/src/main/assets/index.html",
+      "app/src/main/assets/**/*",
       "package.json"
     ],
     "win": {
