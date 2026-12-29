@@ -10,6 +10,16 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Bundle local Three.js runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force app/src/main/assets/vendor/examples/jsm/loaders | Out-Null
+          New-Item -ItemType Directory -Force app/src/main/assets/vendor/examples/jsm/utils | Out-Null
+          Invoke-WebRequest -Uri "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" -OutFile "app/src/main/assets/vendor/three.module.js"
+          Invoke-WebRequest -Uri "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" -OutFile "app/src/main/assets/vendor/examples/jsm/loaders/GLTFLoader.js"
+          Invoke-WebRequest -Uri "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" -OutFile "app/src/main/assets/vendor/examples/jsm/utils/BufferGeometryUtils.js"
+          if ((Get-Item "app/src/main/assets/vendor/three.module.js").Length -lt 500000) { throw "Three.js download is incomplete" }
+          if ((Get-Item "app/src/main/assets/vendor/examples/jsm/loaders/GLTFLoader.js").Length -lt 50000) { throw "GLTFLoader download is incomplete" }
       - name: Download bundled 3D assets
         shell: pwsh
         run: |
