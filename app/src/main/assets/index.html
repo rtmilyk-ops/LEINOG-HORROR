@@ -245,12 +245,12 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
   box(2.13,1.05+i*.35,8.45,.015,.045,.08,brass);
  }
  // End wall has a real 1.50 x 2.20 m exit opening and a separate framed window.
- box(-1.58,1.45,13.98,1.55,2.9,.18,stairWall);
- box(.82,1.45,13.98,.44,2.9,.18,stairWall);
- box(2.18,1.45,13.98,.34,2.9,.18,stairWall);
- box(1.62,.60,13.98,.72,1.20,.18,stairLower);
- box(1.62,2.72,13.98,.72,.36,.18,stairWall);
- addCollider(-1.58,13.98,.775,.09);addCollider(1.62,13.98,.37,.09);
+ box(-1.595,1.45,13.98,1.51,2.9,.18,stairWall);
+ box(1.05,1.45,13.98,.42,2.9,.18,stairWall);
+ box(2.16,1.45,13.98,.38,2.9,.18,stairWall);
+ box(1.62,.60,13.98,.70,1.20,.18,stairLower);
+ box(1.62,2.72,13.98,.70,.36,.18,stairWall);
+ addCollider(-1.595,13.98,.755,.09);addCollider(1.05,13.98,.21,.09);addCollider(2.16,13.98,.19,.09);
  box(1.62,1.88,13.86,.65,1.35,.055,glass);
  for(const x of [1.30,1.62,1.94])box(x,1.88,13.82,.035,1.42,.05,stairMetal);
  for(const y of [1.20,1.88,2.56])box(1.62,y,13.82,.70,.035,.05,stairMetal);
@@ -260,7 +260,7 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  box(-.78,1.2,13.72,.12,2.4,.2,oakDark);
  box(.78,1.2,13.72,.12,2.4,.2,oakDark);
  box(0,2.4,13.72,1.68,.14,.2,oakDark);
- box(0,2.68,13.98,1.62,.44,.18,stairWall);
+ box(0,2.68,13.98,1.68,.44,.18,stairWall);
  const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);
  const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);
  exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
@@ -454,7 +454,7 @@ if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За
  else{
   let waypoint;
   const playerTarget=new THREE.Vector3(camera.position.x,0,camera.position.z);
-  if(killer.position.z>2.6)waypoint.set(0,0,2.45);
+  if(killer.position.z>2.6)waypoint=new THREE.Vector3(0,0,2.45);
   else if(killer.position.distanceTo(playerTarget)<3.0)waypoint=playerTarget;
   else waypoint=intruderRoute[routeIndex%intruderRoute.length];
   const dir=waypoint.clone().sub(killer.position);
