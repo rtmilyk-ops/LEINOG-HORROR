@@ -16,9 +16,10 @@ document.getElementById('start').addEventListener('click',()=>{
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9,34);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,1.0);
-const renderer=new THREE.WebGLRenderer({antialias:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});renderer.setPixelRatio(devicePixelRatio);renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9aa6bd,0x292027,1.15));
 const lamp=new THREE.PointLight(0xffd5a1,24,13);lamp.position.set(-2,2.6,1);scene.add(lamp);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
@@ -145,18 +146,76 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.6,2.7,4),roof);roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,.48,1.25);roofMesh.position.set(0,4.0,0);scene.add(roofMesh);
  const snow=mat(0xb9bdc0),asphalt=mat(0x25282d);
  box(0,-.2,12,24,.25,14,snow);box(0,-.31,19,24,.12,4,asphalt);
- // Apartment entrance: enclosed vestibule, tiled stairwell, landing and exit to the street.
- const stairWall=mat(0x77716a),stairFloor=mat(0x514d49),handrail=mat(0x30363a,.4);
+ // Rebuilt post-Soviet apartment entrance: enclosed stairwell, concrete flights, tiled lower walls,
+ // worn plaster, mailboxes, meters, apartment doors, windows, railings and practical lighting.
+ const stairWall=mat(0x9a9488),stairLower=mat(0x625b51),stairFloor=mat(0x77736c),handrail=mat(0x292d30,.48);
+ const stairTile=mat(0x8a8981),stairDoor=mat(0x302923),stairMetal=mat(0x3c4143,.55);
  box(-2.35,1.45,10.6,.18,2.9,6.8,stairWall);box(2.35,1.45,10.6,.18,2.9,6.8,stairWall);
- box(0,2.9,10.6,4.8,.16,6.8,mat(0x29282a));box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
- box(-1.85,1.35,13.85,1.1,2.7,.18,stairWall);box(1.85,1.35,13.85,1.1,2.7,.18,stairWall);
- for(let i=0;i<8;i++){const step=box(-1.25+i*.0,.12+i*.17,11.4+i*.34,2.2,.22,.34,mat(0x77716b));}
- box(-1.65,1.35,10.5,.07,1.05,5.5,handrail);box(1.65,1.35,10.5,.07,1.05,5.5,handrail);
- // Exit door is shown open so the escape path remains physically traversable.
+ box(0,2.9,10.6,4.8,.18,6.8,mat(0x393735));box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
+ // Lower wall tile band and dark skirting on both sides.
+ for(const x of [-2.245,2.245]){
+  box(x,.72,10.6,.035,1.38,6.55,stairLower);
+  for(let z=7.55;z<13.8;z+=.48)box(x+(x<0?.025:-.025),.72,z,.012,1.34,.012,stairTile);
+  box(x,1.43,10.6,.055,.07,6.65,stairTile);
+  box(x,.12,10.6,.07,.22,6.65,stairDoor);
+ }
+ // Main landing and two concrete stair flights with real risers and treads.
+ box(0,.04,8.35,4.45,.18,1.15,stairFloor);
+ for(let i=0;i<9;i++){
+  const rise=.18,depth=.34;
+  box(-.92,.13+i*rise,9.25+i*depth,2.0,.26,depth,stairFloor);
+  box(-.92,.265+i*rise,9.25+i*depth-depth*.48,2.02,.035,.035,stairTile);
+ }
+ box(.98,.92,11.05,2.05,.18,1.15,stairFloor);
+ for(let i=0;i<9;i++){
+  box(.92,1.02+i*.18,11.65+i*.34,2.0,.26,.34,stairFloor);
+ }
+ // Stair rails and upright balusters following the sloped flights.
+ for(const side of [-1,1]){
+  for(let i=0;i<9;i++){
+   const z=9.18+i*.34,y=.48+i*.18;
+   box(-.92+side*.91,y,z,.045,.72,.045,stairMetal);
+  }
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.075,.075,3.25),handrail);
+  rail.position.set(-.92+side*.91,1.22,10.62);rail.rotation.x=-.48;scene.add(rail);
+ }
+ // Mailboxes, electrical cabinet, meters, notices and apartment doors.
+ box(-2.20,1.42,8.45,.055,1.12,1.35,stairMetal);
+ for(let i=0;i<12;i++){
+  const x=-2.16,z=7.92+(i%2)*.58,y=1.08+Math.floor(i/2)*.17;
+  box(x,y,z,.035,.145,.48,mat(0x777d7e,.65));
+  box(x-.022,y,z-.18,.012,.025,.035,brass);
+ }
+ box(2.20,1.42,8.45,.055,1.25,.72,stairMetal);
+ for(let i=0;i<3;i++){
+  box(2.16,1.05+i*.35,8.45,.025,.28,.58,mat(0x9b9a91));
+  box(2.13,1.05+i*.35,8.45,.015,.045,.08,brass);
+ }
+ // Apartment doors set into the side walls, each with casing, peephole and handle.
+ for(const z of [9.55,12.35]){
+  box(-2.20,1.12,z,.09,2.18,1.05,stairDoor);
+  box(-2.13,1.12,z,.035,2.24,1.12,oakDark);
+  box(-2.11,1.08,z-.32,.025,.72,.42,oak);
+  box(-2.11,1.08,z+.32,.025,.72,.42,oak);
+  cyl(-2.08,1.02,z-.34,.035,.035,.04,brass);
+  cyl(-2.08,1.58,z,.025,.025,.04,steel);
+ }
+ // Stairwell windows with divided glass and a radiator under the lower window.
+ box(0,1.95,13.92,1.35,1.48,.08,glass);
+ for(const x of [-.68,0,.68])box(x,1.95,13.84,.045,1.52,.06,stairMetal);
+ for(const y of [1.22,1.95,2.68])box(0,y,13.84,1.42,.045,.06,stairMetal);
+ box(0,.62,13.72,1.0,.78,.24,stairMetal);
+ for(let i=0;i<9;i++)box(-.42+i*.105,.62,13.58,.035,.62,.08,stairTile);
+ // Entrance vestibule door surround; leaf remains open so the exit route is usable.
  box(-.78,1.2,13.72,.12,2.4,.2,oakDark);box(.78,1.2,13.72,.12,2.4,.2,oakDark);box(0,2.4,13.72,1.68,.14,.2,oakDark);
  const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
  const exitHandle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);exitHandle.position.set(-.69,1.05,1.28);exitLeaf.add(exitHandle);
  const exitGlow=new THREE.PointLight(0xc4d7e8,2.2,9);exitGlow.position.set(0,2.1,13.2);scene.add(exitGlow);
+ // Old ceiling fixtures and weak wall lighting create a believable shared-space atmosphere.
+ for(const z of [8.2,11.1,13.4]){
+  box(0,2.79,z,.62,.08,.32,stairMetal);
+  const glow=new THREE.PointLight(0xffd9a8,1.7,5);glow.position.set(0,2.5,z);scene.add(glow);
+ }
  for(let i=0;i<6;i++)box(0,-.04,9.5+i*1.35,1.55,.08,1.0,mat(0x777777));
  for(let x=-10;x<=10;x+=2){box(x,.55,15.8,.12,1.1,.12,metal);box(x,.28,15.8,.16,.12,.16,metal);}
  box(-5,.8,15.8,8,.08,.08,metal);box(5,.8,15.8,8,.08,.08,metal);
@@ -164,46 +223,54 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);trunk.position.set(x,1,z);scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));crown.position.set(x,2.2+j*.75,z);scene.add(crown);}}
  for(let i=0;i<3;i++)box(4.7,.14,4.9+i*.45,.34,.28,.34,mat(0x5c604c));
 
+// Imported, rigged human character. The source GLB is CC0 and includes idle/walk/look-around clips.
 const killer=new THREE.Group();
-const skin=mat(0xb58c70),coatMat=mat(0x24262a),coatEdge=mat(0x111317),pantsMat=mat(0x17191d),bootMat=mat(0x090b0e),shirtMat=mat(0x34383b),hairMat=mat(0x171719);
-function humanMesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;killer.add(o);return o;}
-humanMesh(new THREE.CylinderGeometry(.16,.19,.22,12),skin,0,1.88,0);
-humanMesh(new THREE.SphereGeometry(.235,16,12),skin,0,2.08,0);
-humanMesh(new THREE.SphereGeometry(.245,16,12,0,Math.PI*2,0,Math.PI*.68),hairMat,0,2.17,.015);
-humanMesh(new THREE.BoxGeometry(.12,.17,.08),skin,0,1.99,-.225);
-humanMesh(new THREE.BoxGeometry(.48,.72,.27),shirtMat,0,1.43,0);
-humanMesh(new THREE.CylinderGeometry(.25,.34,1.02,12),coatMat,0,1.22,0);
-humanMesh(new THREE.BoxGeometry(.62,.24,.34),coatMat,0,1.7,0);
-humanMesh(new THREE.BoxGeometry(.07,.78,.035),coatEdge,0,1.28,-.18);
-for(let i=0;i<4;i++)humanMesh(new THREE.SphereGeometry(.025,8,6),brass,0,1.58-i*.18,-.205);
-const gaitParts=[];
-/* Intruder detail pass: hood, layered coat, seams, pockets, cuffs, fingers and boot details. */
-const hoodMat=mat(0x101216),seamMat=mat(0x414348),leather=mat(0x101114,.55);
-humanMesh(new THREE.SphereGeometry(.285,18,12,0,Math.PI*2,0,Math.PI*.72),hoodMat,0,2.19,.015);
-humanMesh(new THREE.BoxGeometry(.38,.12,.34),coatEdge,0,1.88,-.035);
-for(const side of [-1,1]){
- humanMesh(new THREE.BoxGeometry(.18,.24,.035),coatEdge,side*.19,1.05,-.185);
- humanMesh(new THREE.BoxGeometry(.2,.055,.04),seamMat,side*.19,.93,-.19);
- humanMesh(new THREE.BoxGeometry(.12,.08,.025),brass,side*.19,1.18,-.205);
-}
-for(let i=0;i<5;i++)humanMesh(new THREE.BoxGeometry(.025,.72,.018),seamMat,-.29+i*.145,1.23,-.15);
-for(const side of [-1,1]){
- humanMesh(new THREE.BoxGeometry(.25,.06,.42),leather,side*.17,.13,-.08);
- for(let j=0;j<3;j++)humanMesh(new THREE.BoxGeometry(.035,.025,.04),steel,side*.17-.05+j*.05,.19,-.29);
-}
-for(const side of [-1,1]){
- const shoulder=humanMesh(new THREE.SphereGeometry(.145,12,10),coatMat,side*.34,1.64,0);
- const armPivot=new THREE.Group();armPivot.position.set(side*.36,1.58,0);killer.add(armPivot);
- const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.62,12),coatMat);sleeve.position.y=-.31;sleeve.rotation.z=side*.12;armPivot.add(sleeve);
- const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),skin);hand.position.set(side*.04,-.65,-.015);armPivot.add(hand);
- gaitParts.push({mesh:armPivot,side,kind:'arm'});
- const legPivot=new THREE.Group();legPivot.position.set(side*.17,.78,0);killer.add(legPivot);
- const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.72,12),pantsMat);leg.position.y=-.35;legPivot.add(leg);
- const boot=new THREE.Mesh(new THREE.BoxGeometry(.25,.18,.43),bootMat);boot.position.set(0,-.75,-.09);legPivot.add(boot);
- gaitParts.push({mesh:legPivot,side,kind:'leg'});
-}
-humanMesh(new THREE.BoxGeometry(.58,.09,.35),coatMat,0,.72,0);
-killer.position.set(0,0,12.8);scene.add(killer);
+killer.position.set(0,0,12.8);
+scene.add(killer);
+let intruderMixer=null,intruderActions={},intruderModelReady=false;
+const intruderLoader=new GLTFLoader();
+intruderLoader.load(
+ 'https://tevy.dev/models/casual-walker/v1/lod0.glb',
+ gltf=>{
+  const actor=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(actor);
+  const height=bounds.max.y-bounds.min.y;
+  if(height>0)actor.scale.setScalar(1.78/height);
+  const scaledBounds=new THREE.Box3().setFromObject(actor);
+  actor.position.y-=scaledBounds.min.y;
+  actor.traverse(node=>{
+   if(!node.isMesh)return;
+   node.castShadow=true;node.receiveShadow=true;
+   if(Array.isArray(node.material))node.material=node.material.map(m=>m.clone());
+   else node.material=node.material.clone();
+   const mats=Array.isArray(node.material)?node.material:[node.material];
+   for(const m of mats){
+    const n=(m.name||'').toLowerCase();
+    if(m.color && /(shirt|hood|top|jacket|sweat)/.test(n))m.color.set(0x17191d);
+    if(m.color && /(pants|jean|trouser)/.test(n))m.color.set(0x24262b);
+    if(m.color && /(shoe|trainer|sneaker)/.test(n))m.color.set(0x101114);
+   }
+  });
+  killer.add(actor);
+  intruderMixer=new THREE.AnimationMixer(actor);
+  for(const clip of gltf.animations){
+   const key=clip.name.toLowerCase().replace(/[^a-z]/g,'');
+   intruderActions[key]=intruderMixer.clipAction(clip);
+  }
+  const playNamed=(name)=>{
+   const action=intruderActions[name];
+   if(!action)return false;
+   Object.values(intruderActions).forEach(a=>a.stop());
+   action.reset().fadeIn(.2).play();
+   return true;
+  };
+  playNamed('idle');
+  killer.userData.play=playNamed;
+  intruderModelReady=true;
+ },
+ undefined,
+ error=>{console.error('Intruder GLB load failed:',error);say('Не удалось загрузить модель персонажа. Проверь интернет.');}
+);
 let routeIndex=0,routeWait=0;
 const intruderRoute=[new THREE.Vector3(0,0,7.85),new THREE.Vector3(0,0,5.1),new THREE.Vector3(-2.1,0,2.8),new THREE.Vector3(-3.7,0,1.5),new THREE.Vector3(-2.0,0,-1.0),new THREE.Vector3(1.8,0,-1.2),new THREE.Vector3(3.8,0,-3.0),new THREE.Vector3(2.7,0,-4.7)];
 let yaw=0,pitch=0,started=false,alarm=false,phase=0,phaseT=0,ending=false;
@@ -270,8 +337,8 @@ function blocked(x,z){const radius=.27;return colliders.some(c=>x+radius>c.x-c.h
 if(!blocked(nx,camera.position.z)&&Math.abs(nx)<10)camera.position.x=nx;
 if(!blocked(camera.position.x,nz)&&nz<21&&nz>-6.55)camera.position.z=nz;
 camera.position.y=sitting?1.05:1.65;
-for(const part of gaitParts){const swing=Math.sin(performance.now()*.009)*.42;part.mesh.rotation.x=(phase>=2&&phase<=4)?swing*(part.kind==='arm'?-1:1)*part.side:0;}
-if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За окном слышны шаги. Кто-то приближается к крыльцу.');}else if(phase===2){killer.position.z-=dt*.62;if(killer.position.z<=7.65){killer.position.z=7.65;phase=3;phaseT=0;frontDoor.rotation.y=-.9;const doorIndex=colliders.indexOf(entranceCollider);if(doorIndex>=0)colliders.splice(doorIndex,1);say('Незнакомец открывает входную дверь.');}}else if(phase===3&&phaseT>3.5){phase=4;phaseT=0;killer.position.z=6.25;const p=camera.position.clone(),py=yaw,pp=pitch;playCutscene([{pos:[0,1.65,4.4],yaw:0,pitch:0,duration:1.0,text:'Дверная ручка медленно опускается…'},{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.0,text:'Он вошёл.'}],()=>say('Скрип половиц приближается. Он ищет тебя по комнатам.'));}else if(phase===4){if(camera.position.x>2.65&&camera.position.z< -4.2){phase=5;phaseT=0;say('Ты запираешься в ванной и стараешься не шуметь.');}else if(camera.position.x< -4.7&&camera.position.z>4.7){phase=6;phaseT=0;say('Ты прячешься на балконе за вещами. Не двигайся.');}else if(killer.position.z>2.6){killer.position.z-=dt*.5;killer.rotation.y=Math.PI;}else{let target=new THREE.Vector3(camera.position.x,0,camera.position.z),waypoint=target.clone();if(target.z>-2.1&&target.x< -2.4&&killer.position.z<4.35)waypoint.set(-2.5,0,4.5);else if(target.z>-2.1&&target.x>2.4&&killer.position.z<4.35)waypoint.set(2.5,0,4.5);else if(target.z< -2.1&&killer.position.z>-4.0)waypoint.set(0,0,-4.6);else if(target.z< -2.1&&target.x< -2.4&&killer.position.x>-2.5)waypoint.set(-3,0,-4.6);else if(target.z< -2.1&&target.x>2.4&&killer.position.x<2.5)waypoint.set(3,0,-4.6);let dir=waypoint.clone().sub(killer.position);if(dir.length()>1.4){dir.normalize();killer.position.addScaledVector(dir,dt*.42);killer.rotation.y=Math.atan2(dir.x,dir.z);}else if(phaseT>24){ending=true;say('ТЕБЯ НАШЛИ · Конец этой попытки. Нажми E для перезапуска.');}}}else if(phase===5||phase===6){const target=new THREE.Vector3(phase===5?-3.0:-1.2,0,6.9);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
+if(intruderMixer)intruderMixer.update(dt);
+if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За окном слышны шаги. Кто-то приближается к крыльцу.');}else if(phase===2){killer.position.z-=dt*.62;if(killer.position.z<=7.65){killer.position.z=7.65;phase=3;phaseT=0;frontDoor.rotation.y=-.9;const doorIndex=colliders.indexOf(entranceCollider);if(doorIndex>=0)colliders.splice(doorIndex,1);say('Незнакомец открывает входную дверь.');}}else if(phase===3&&phaseT>3.5){phase=4;phaseT=0;killer.position.z=6.25;const p=camera.position.clone(),py=yaw,pp=pitch;playCutscene([{pos:[0,1.65,4.4],yaw:0,pitch:0,duration:1.0,text:'Дверная ручка медленно опускается…'},{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.0,text:'Он вошёл.'}],()=>say('Скрип половиц приближается. Он ищет тебя по комнатам.'));}else if(phase===4){if(camera.position.x>2.65&&camera.position.z< -4.2){phase=5;phaseT=0;say('Ты запираешься в ванной и стараешься не шуметь.');}else if(camera.position.x< -4.7&&camera.position.z>4.7){phase=6;phaseT=0;say('Ты прячешься на балконе за вещами. Не двигайся.');}else if(killer.position.z>2.6){killer.position.z-=dt*.5;killer.rotation.y=Math.PI;if(killer.userData.play)killer.userData.play('walk');}else{let target=new THREE.Vector3(camera.position.x,0,camera.position.z),waypoint=target.clone();if(target.z>-2.1&&target.x< -2.4&&killer.position.z<4.35)waypoint.set(-2.5,0,4.5);else if(target.z>-2.1&&target.x>2.4&&killer.position.z<4.35)waypoint.set(2.5,0,4.5);else if(target.z< -2.1&&killer.position.z>-4.0)waypoint.set(0,0,-4.6);else if(target.z< -2.1&&target.x< -2.4&&killer.position.x>-2.5)waypoint.set(-3,0,-4.6);else if(target.z< -2.1&&target.x>2.4&&killer.position.x<2.5)waypoint.set(3,0,-4.6);let dir=waypoint.clone().sub(killer.position);if(dir.length()>1.4){dir.normalize();killer.position.addScaledVector(dir,dt*.42);killer.rotation.y=Math.atan2(dir.x,dir.z);if(killer.userData.play)killer.userData.play('walk');}else if(phaseT>24){ending=true;say('ТЕБЯ НАШЛИ · Конец этой попытки. Нажми E для перезапуска.');}}}else if(phase===5||phase===6){const target=new THREE.Vector3(phase===5?-3.0:-1.2,0,6.9);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
 }
 let prev=performance.now();function loop(t){let dt=Math.min(.04,(t-prev)/1000);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);document.getElementById('rotate').style.display=innerHeight>innerWidth?'flex':'none'}addEventListener('resize',resize);resize();
