@@ -162,10 +162,10 @@ for(const x of [-5.38,-2.92]){
  const armTop=new THREE.Mesh(new THREE.BoxGeometry(.36,.08,1.1),cushion);armTop.position.set(x,1.13,3.5);scene.add(armTop);sofaFallbackObjects.push(armTop);
 }
 const sofaLoader=new GLTFLoader();
-sofaLoader.load('./models/haven-sofa.glb',gltf=>{
+sofaLoader.load('./models/corner-sofa.glb',gltf=>{
  const model=gltf.scene;const raw=new THREE.Box3().setFromObject(model),rawSize=new THREE.Vector3();raw.getSize(rawSize);
  if(rawSize.x>0&&rawSize.y>0&&rawSize.z>0){
-  model.scale.set(2.42/rawSize.x,.96/rawSize.y,1.02/rawSize.z);model.rotation.y=Math.PI;
+  model.scale.set(2.82/rawSize.x,.92/rawSize.y,1.92/rawSize.z);model.rotation.y=Math.PI;
   const bounds=new THREE.Box3().setFromObject(model);
   model.position.set(-4.15-(bounds.min.x+bounds.max.x)/2,-bounds.min.y,3.55-(bounds.min.z+bounds.max.z)/2);
   model.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});
@@ -490,7 +490,7 @@ let yaw=0,pitch=0,started=false,alarm=false,phase=0,phaseT=0,ending=false;
 // Solid furniture collision volumes and fixed room partition collision volumes.
 function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz});}
 [
- [-4.15,3.55,1.62,.62],[-3.95,1.62,.82,.48],[-4.05,-.15,1.08,.36],
+ [-4.15,3.55,1.48,.98],[-3.95,1.62,.82,.48],[-4.05,-.15,1.08,.36],
  [4.45,3.45,1.35,.48],[2.85,3.1,.42,.42],[-4.05,-5.15,1.3,1.0],
  [5.05,-6.15,.78,.7],[3,-5.85,.42,.42],
  [-1.35,5.25,.42,.25],[1.28,4.9,.2,.55]
