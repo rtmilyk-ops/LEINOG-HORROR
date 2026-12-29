@@ -152,8 +152,10 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  box(-1.85,1.35,13.85,1.1,2.7,.18,stairWall);box(1.85,1.35,13.85,1.1,2.7,.18,stairWall);
  for(let i=0;i<8;i++){const step=box(-1.25+i*.0,.12+i*.17,11.4+i*.34,2.2,.22,.34,mat(0x77716b));}
  box(-1.65,1.35,10.5,.07,1.05,5.5,handrail);box(1.65,1.35,10.5,.07,1.05,5.5,handrail);
- box(0,1.2,13.72,1.45,2.25,.12,oakDark);box(0,2.38,13.72,1.65,.14,.18,trim);
- box(0,.6,13.62,1.2,.9,.04,oak);box(0,1.65,13.62,1.2,.72,.04,oak);
+ // Exit door is shown open so the escape path remains physically traversable.
+ box(-.78,1.2,13.72,.12,2.4,.2,oakDark);box(.78,1.2,13.72,.12,2.4,.2,oakDark);box(0,2.4,13.72,1.68,.14,.2,oakDark);
+ const exitLeaf=new THREE.Group();exitLeaf.position.set(-.72,0,13.72);const exitPanel=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,1.38),oakDark);exitPanel.position.set(-.69,1.1,.69);exitLeaf.add(exitPanel);scene.add(exitLeaf);exitLeaf.rotation.y=-Math.PI/2;
+ const exitHandle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),brass);exitHandle.position.set(-.69,1.05,1.28);exitLeaf.add(exitHandle);
  const exitGlow=new THREE.PointLight(0xc4d7e8,2.2,9);exitGlow.position.set(0,2.1,13.2);scene.add(exitGlow);
  for(let i=0;i<6;i++)box(0,-.04,9.5+i*1.35,1.55,.08,1.0,mat(0x777777));
  for(let x=-10;x<=10;x+=2){box(x,.55,15.8,.12,1.1,.12,metal);box(x,.28,15.8,.16,.12,.16,metal);}
@@ -215,7 +217,7 @@ function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz});}
 ].forEach(v=>addCollider(...v));
 // Door leaves are solid. The main entrance collider is removed only while the door swings open.
 const entranceCollider={x:0,z:7.02,hx:.68,hz:.16};colliders.push(entranceCollider);
-const exitCollider={x:0,z:13.72,hx:.74,hz:.14};colliders.push(exitCollider);
+
 const doorCollider={x:-2.08,z:1.28,hx:.48,hz:.12};colliders.push(doorCollider);
 const doorCollider2={x:2.08,z:1.28,hx:.48,hz:.12};colliders.push(doorCollider2);
 const doorCollider3={x:4.02,z:-2.12,hx:.48,hz:.12};colliders.push(doorCollider3);
