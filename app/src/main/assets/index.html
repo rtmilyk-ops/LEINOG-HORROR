@@ -16,7 +16,7 @@ document.getElementById('start').addEventListener('click',()=>{
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
 import { GLTFLoader } from './vendor/examples/jsm/loaders/GLTFLoader.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x11151c);scene.fog=new THREE.Fog(0x11151c,9,34);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,100);camera.position.set(0,1.65,1.0);
@@ -35,6 +35,26 @@ floor.map=tex(g=>{g.fillStyle='#554638';g.fillRect(0,0,512,512);for(let y=0;y<51
 plaster.map=tex(g=>{g.fillStyle='#b6a78f';g.fillRect(0,0,512,512);for(let x=0;x<512;x+=32){g.fillStyle='rgba(77,57,44,.16)';g.fillRect(x,0,2,512);g.fillStyle='rgba(255,238,208,.2)';g.fillRect(x+3,0,2,512);}for(let y=24;y<512;y+=64)for(let x=16;x<512;x+=64){g.strokeStyle='rgba(92,68,52,.18)';g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.stroke();}},2,1);plaster.color.set(0xffffff);
 tile.map=tex(g=>{g.fillStyle='#b9bbb5';g.fillRect(0,0,512,512);g.strokeStyle='#858984';g.lineWidth=4;for(let x=0;x<=512;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x,512);g.stroke();}for(let y=0;y<=512;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}},2,2);tile.color.set(0xffffff);
 const oak=mat(0x60432f),oakDark=mat(0x38271e),trim=mat(0x30251f),linen=mat(0xbab09f),sofa=mat(0x4b4541),cushion=mat(0x655950),ceramic=mat(0xd8d5ca),steel=mat(0x747a7b,.38),brass=mat(0x9a7847,.32),rug=mat(0x55413b);
+function detailedTexture(kind,base,rx=1,ry=1){
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
+ let seed=kind.length*917+43;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ if(kind==='fabric'){for(let y=0;y<512;y+=4)for(let x=0;x<512;x+=4){g.fillStyle=rand()>.5?'rgba(255,255,255,.10)':'rgba(0,0,0,.12)';g.fillRect(x,y,2,2);}for(let y=0;y<512;y+=16){g.strokeStyle='rgba(0,0,0,.13)';g.beginPath();g.moveTo(0,y);g.lineTo(512,y);g.stroke();}}
+ else if(kind==='leather'){for(let i=0;i<2200;i++){const x=rand()*512,y=rand()*512,r=1+rand()*7;g.strokeStyle=rand()>.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.11)';g.beginPath();g.ellipse(x,y,r,r*.55,rand()*3,0,Math.PI*2);g.stroke();}}
+ else if(kind==='wood'){for(let y=0;y<512;y+=64){g.fillStyle='rgba(0,0,0,.13)';g.fillRect(0,y,512,3);g.strokeStyle='rgba(210,164,112,.19)';for(let x=0;x<512;x+=8){g.beginPath();g.moveTo(x,y+5);g.bezierCurveTo(x+24,y+18,x-12,y+42,x+8,y+58);g.stroke();}}for(let i=0;i<26;i++){const x=rand()*512,y=rand()*512;g.strokeStyle='rgba(25,15,10,.18)';g.beginPath();g.ellipse(x,y,8+rand()*18,2+rand()*5,0,0,Math.PI*2);g.stroke();}}
+ else{for(let i=0;i<12000;i++){const a=.035+rand()*.10;g.fillStyle=rand()>.5?'rgba(255,255,255,'+a+')':'rgba(0,0,0,'+a+')';const x=rand()*512,y=rand()*512,r=1+rand()*3;g.fillRect(x,y,r,r);}for(let i=0;i<45;i++){const x=rand()*512,y=rand()*512;g.strokeStyle='rgba(40,35,32,.10)';g.beginPath();g.moveTo(x,y);g.lineTo(x+(rand()-.5)*35,y+rand()*55);g.stroke();}}
+ const color=new THREE.CanvasTexture(c);color.wrapS=color.wrapT=THREE.RepeatWrapping;color.repeat.set(rx,ry);color.colorSpace=THREE.SRGBColorSpace;
+ const bump=new THREE.CanvasTexture(c);bump.wrapS=bump.wrapT=THREE.RepeatWrapping;bump.repeat.set(rx,ry);return {color,bump};
+}
+const wallTex=detailedTexture('plaster','#b6aa98',2,1),woodTex=detailedTexture('wood','#60432f',2,1);
+const fabricTex=detailedTexture('fabric','#4b4541',3,2),cushionTex=detailedTexture('fabric','#71645a',2,2);
+const leatherTex=detailedTexture('leather','#382b24',2,2),concreteTex=detailedTexture('concrete','#77736c',3,3);
+plaster.map=wallTex.color;plaster.bumpMap=wallTex.bump;plaster.bumpScale=.045;
+oak.map=woodTex.color;oak.bumpMap=woodTex.bump;oak.bumpScale=.035;
+oakDark.map=leatherTex.color;oakDark.bumpMap=leatherTex.bump;oakDark.bumpScale=.025;
+sofa.map=fabricTex.color;sofa.bumpMap=fabricTex.bump;sofa.bumpScale=.065;
+cushion.map=cushionTex.color;cushion.bumpMap=cushionTex.bump;cushion.bumpScale=.055;
+fabric.map=fabricTex.color;fabric.bumpMap=fabricTex.bump;fabric.bumpScale=.06;
+
 function dbox(x,y,z,sx,sy,sz,m){return box(x,y,z,sx,sy,sz,m,false)}
 function cyl(x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o;}
 function frame(x,z,horizontal=true,w=1.02){if(horizontal){dbox(x-w/2-.07,1.09,z,.12,2.18,.2,oakDark);dbox(x+w/2+.07,1.09,z,.12,2.18,.2,oakDark);dbox(x,2.22,z,w+.26,.16,.22,oakDark);}else{dbox(x,1.09,z-w/2-.07,.2,2.18,.12,oakDark);dbox(x,1.09,z+w/2+.07,.2,2.18,.12,oakDark);dbox(x,2.22,z,.22,.16,w+.26,oakDark);}}
@@ -42,7 +62,8 @@ function panelDoor(x,z,rot=0){const g=new THREE.Group();g.position.set(x,0,z);g.
 function base(x,z,sx,sz){dbox(x,.13,z,sx,.16,sz,trim);}
 // House shell and properly sized front entrance opening.
 box(0,-.14,0,12,.28,14,floor);wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);
-wall(-3.4,7,5.2,.2);wall(3.4,7,5.2,.2);box(0,3.02,0,12,.16,14,mat(0x37332f));
+// Facade split around the balcony's actual sliding-door opening.
+wall(-5.475,7,1.05,.2);wall(-2.125,7,2.65,.2);wall(3.4,7,5.2,.2);box(0,3.02,0,12,.16,14,mat(0x37332f));
 // Timber cornice and skirting.
 for(const z of [-6.82,6.82]){base(0,z,11.7,.12);dbox(0,2.8,z,11.7,.12,.12,oakDark);}
 for(const x of [-5.82,5.82]){base(x,0,.12,13.6);dbox(x,2.8,0,.12,.12,13.6,oakDark);}
@@ -101,6 +122,17 @@ for(const x of [-5.02,-4.15,-3.28]){
  dbox(x,.91,3.02,.62,.035,.035,linen);
 }
 for(const z of [3.08,4.02])dbox(-4.15,.55,z,2.15,.035,.035,oakDark);
+// Deep upholstered sofa construction: individual seat/back pads, seams, piping and tufting.
+for(const x of [-5.05,-4.15,-3.25]){
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.78,.24,.84),sofa);seat.position.set(x,.73,3.38);seat.castShadow=true;scene.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.78,.78,.22),sofa);back.position.set(x,1.03,3.91);back.rotation.x=-.12;back.castShadow=true;scene.add(back);
+ for(const z of [3.02,3.74])dbox(x,.84,z,.7,.018,.018,linen);
+ for(const y of [.92,1.12]){const tuft=new THREE.Mesh(new THREE.SphereGeometry(.025,8,6),brass);tuft.position.set(x,y,3.78);scene.add(tuft);}
+}
+for(const x of [-5.38,-2.92]){
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(.34,.78,1.08),sofa);arm.position.set(x,.72,3.5);arm.castShadow=true;scene.add(arm);
+ const armTop=new THREE.Mesh(new THREE.BoxGeometry(.36,.08,1.1),cushion);armTop.position.set(x,1.13,3.5);scene.add(armTop);
+}
 // Kitchen: cabinets, counter, sink, refrigerator and dining table.
 dbox(4.45,.48,3.45,2.55,.92,.82,oakDark);dbox(4.45,.98,3.45,2.62,.13,.9,ceramic);
 for(let i=0;i<4;i++){dbox(3.48+i*.64,1.78,3.45,.58,.92,.38,oak);dbox(3.48+i*.64,1.3,3.245,.48,.035,.025,brass);}
@@ -120,6 +152,17 @@ dbox(4,.02,-5.35,3.75,.05,3,tile);dbox(5.05,.16,-6.15,1.45,.2,1.25,ceramic);dbox
 for(const x of [4.36,5.74])dbox(x,1,-6.15,.035,1.65,.035,steel);
 dbox(3,.42,-5.85,.7,.8,.75,ceramic);dbox(3,.86,-5.85,.72,.1,.78,ceramic);dbox(3,1.55,-5.72,.72,.95,.08,mat(0x5a6264,.2));
 dbox(4.85,.3,-4.2,.68,.55,.72,ceramic);dbox(4.85,.62,-4.2,.7,.12,.75,ceramic);dbox(4.85,.95,-4.2,.58,.55,.08,ceramic);dbox(5.6,1.45,-4.4,.08,.8,.9,steel);
+// Full-height sliding balcony door with frame, tracks and two glass leaves.
+const balconyFrame=mat(0x252c31,.48),balconyGlass=new THREE.MeshPhysicalMaterial({color:0x9db5bd,roughness:.12,metalness:.12,transparent:true,opacity:.24});
+for(const x of [-4.95,-3.45])dbox(x,1.12,6.98,.075,2.24,.12,balconyFrame);
+dbox(-4.2,2.25,6.98,1.58,.08,.12,balconyFrame);dbox(-4.2,.045,6.98,1.58,.09,.18,oakDark);
+const balconyLeft=new THREE.Group();balconyLeft.position.set(-4.95,0,6.98);
+const balconyLeftGlass=new THREE.Mesh(new THREE.BoxGeometry(.74,2.12,.035),balconyGlass);balconyLeftGlass.position.set(.37,1.08,0);balconyLeft.add(balconyLeftGlass);
+const balconyLeftHandle=new THREE.Mesh(new THREE.BoxGeometry(.025,.34,.055),brass);balconyLeftHandle.position.set(.66,1.08,-.035);balconyLeft.add(balconyLeftHandle);scene.add(balconyLeft);
+const balconyRight=new THREE.Group();balconyRight.position.set(-3.45,0,6.98);
+const balconyRightGlass=new THREE.Mesh(new THREE.BoxGeometry(.74,2.12,.035),balconyGlass);balconyRightGlass.position.set(-.37,1.08,0);balconyRight.add(balconyRightGlass);
+const balconyRightHandle=new THREE.Mesh(new THREE.BoxGeometry(.025,.34,.055),brass);balconyRightHandle.position.set(-.66,1.08,-.035);balconyRight.add(balconyRightHandle);scene.add(balconyRight);
+let balconyDoorOpen=false;const balconyDoorCollider={x:-4.2,z:6.98,hx:.76,hz:.12};colliders.push(balconyDoorCollider);
 // Framed windows and curtains.
 function win(x,z,w=1.35){dbox(x,1.85,z,w,1.25,.09,glass);for(const xx of [x-w/2,x+w/2])dbox(xx,1.85,z-.07,.08,1.4,.12,oakDark);for(const y of [1.18,2.52])dbox(x,y,z-.07,w+.16,.09,.12,oakDark);dbox(x,1.85,z-.09,.055,1.28,.12,oakDark);for(const xx of [x-w*.62,x+w*.62])dbox(xx,1.8,z-.16,.24,1.55,.12,linen);}
 win(-4.2,6.82,1.4);win(4.25,6.82,1.4);win(-5.82,-4.65,1.25);win(5.82,-1,1.25);
@@ -380,7 +423,7 @@ let sitting=false;
 function interact(){
  if(!started||cutscene)return;
  const sofaPos=new THREE.Vector3(-4.15,0,3.45);
- const curtainPos=new THREE.Vector3(-4.2,1.5,6.65);
+ const curtainPos=new THREE.Vector3(-4.2,1.5,6.48);
  if(camera.position.distanceTo(sofaPos)<2.25&&!alarm&&!sitting){
   sitting=true;camera.position.set(-4.15,1.05,2.72);yaw=0;pitch=0;camera.rotation.order='YXZ';
   say('Ты садишься на диван. Нажми E, чтобы встать.');
@@ -394,7 +437,14 @@ function interact(){
    return;
   }
  }
- if(camera.position.distanceTo(curtainPos)<2.0){say('Мне не надо на балкон.');return;}
+ if(camera.position.distanceTo(new THREE.Vector3(-4.2,0,6.25))<1.65){
+  balconyDoorOpen=!balconyDoorOpen;
+  balconyLeft.position.x=balconyDoorOpen?-5.69:-4.95;balconyRight.position.x=balconyDoorOpen?-2.71:-3.45;
+  if(balconyDoorOpen){const i=colliders.indexOf(balconyDoorCollider);if(i>=0)colliders.splice(i,1);say('Раздвижная дверь открыта. На балконе холодно.');}
+  else{if(!colliders.includes(balconyDoorCollider))colliders.push(balconyDoorCollider);say('Ты закрыл балконную дверь.');}
+  return;
+ }
+ if(camera.position.distanceTo(curtainPos)<1.15){say('Мне не надо на балкон.');return;}
  if(ending){location.reload();return;}
  say('Здесь нечего делать.');
 }
