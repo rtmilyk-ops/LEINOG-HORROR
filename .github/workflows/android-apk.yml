@@ -10,6 +10,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Download bundled 3D assets
+        run: |
+          mkdir -p app/src/main/assets/models
+          curl -fL --retry 3 "https://tevy.dev/models/casual-walker/v1/lod0.glb" -o app/src/main/assets/models/casual-walker.glb
+          curl -fL --retry 3 "https://www.innerscene.com/api/library/g-6-apartment-building-3d-sectioned-cut-through-the-stair-1dccde8a/download" -o app/src/main/assets/models/apartment-stair-section.glb
+          test "$(stat -c%s app/src/main/assets/models/casual-walker.glb)" -gt 100000
+          test "$(stat -c%s app/src/main/assets/models/apartment-stair-section.glb)" -gt 100000
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,7 +35,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path("app/src/main/assets/index.html").read_text()
-          match = re.search(r'<script type="module">\s*(.*?)\s*</script>', html, re.S)
+          match = re.search(r'<script type="module">\\s*(.*?)\\s*</script>', html, re.S)
           if not match:
               raise SystemExit("Three.js module script was not found")
           Path("/tmp/leinog-game.mjs").write_text(match.group(1))
