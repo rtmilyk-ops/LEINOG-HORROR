@@ -161,8 +161,8 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  for(const x of [-2.35,2.35]){
   const cuts=x>0?[[9.02,10.08],[11.82,12.88]]:[];
   let cursor=7.2;
-  for(const cut of cuts){stairWallSegment(x,cursor,cut[0]);stairWallSegment(x,cut[1],14.0);cursor=cut[1];}
-  if(!cuts.length)stairWallSegment(x,7.2,14.0);
+  for(const cut of cuts){stairWallSegment(x,cursor,cut[0]);cursor=cut[1];}
+  stairWallSegment(x,cursor,14.0);
  }
  // Concrete floor, ceiling and continuous lower tiled dado.
  box(0,2.94,10.6,4.8,.18,6.8,stairCeiling);
@@ -200,6 +200,7 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
   const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),brass);knob.position.set(-.095,1.03,.83);leaf.add(knob);
   const peephole=new THREE.Mesh(new THREE.CircleGeometry(.035,16),steel);peephole.position.set(-.052,1.68,.49);peephole.rotation.y=-Math.PI/2;leaf.add(peephole);
   scene.add(leaf);
+  addCollider(2.235,z,.10,.49);
   // Number plaque and small doorbell mounted beside each entrance.
   box(2.16,2.02,z-.69,.025,.18,.22,brass);
   box(2.14,1.45,z-.69,.035,.12,.08,steel);
@@ -241,16 +242,16 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
   box(2.16,1.05+i*.35,8.45,.025,.28,.58,mat(0x9b9a91));
   box(2.13,1.05+i*.35,8.45,.015,.045,.08,brass);
  }
- // Stairwell end wall, divided window, radiator and real exterior doorway opening.
+ // End wall is split around the 1.50 m exit opening; the opening is genuinely clear.
  box(-1.58,1.45,13.98,1.55,2.9,.18,stairWall);
  box(1.58,1.45,13.98,1.55,2.9,.18,stairWall);
- box(0,2.62,13.98,1.62,.56,.18,stairWall);
- box(0,.32,13.98,1.62,.64,.18,stairLower);
- box(0,1.62,13.88,1.30,1.34,.055,glass);
- for(const x of [-.65,0,.65])box(x,1.62,13.82,.035,1.4,.05,stairMetal);
- for(const y of [.95,1.62,2.29])box(0,y,13.82,1.36,.035,.05,stairMetal);
- box(0,.62,13.68,1.0,.78,.24,stairMetal);
- for(let i=0;i<9;i++)box(-.42+i*.105,.62,13.54,.035,.62,.08,stairTile);
+ addCollider(-1.58,13.98,.775,.09);addCollider(1.58,13.98,.775,.09);
+ // A narrow divided stairwell window sits beside the exit, not inside its doorway.
+ box(1.62,1.88,13.86,.72,1.35,.055,glass);
+ for(const x of [1.27,1.62,1.97])box(x,1.88,13.82,.035,1.42,.05,stairMetal);
+ for(const y of [1.20,1.88,2.56])box(1.62,y,13.82,.76,.035,.05,stairMetal);
+ box(1.62,.62,13.68,.78,.78,.24,stairMetal);
+ for(let i=0;i<7;i++)box(1.35+i*.09,.62,13.54,.035,.62,.08,stairTile);
  // Door surround is dimensioned to the 1.50 x 2.20 m opening; door swings outward.
  box(-.78,1.2,13.72,.12,2.4,.2,oakDark);
  box(.78,1.2,13.72,.12,2.4,.2,oakDark);
@@ -331,6 +332,18 @@ intruderLoader.load(
   if(height>0)actor.scale.setScalar(1.78/height);
   const scaledBounds=new THREE.Box3().setFromObject(actor);
   actor.position.y-=scaledBounds.min.y;
+  // Add a fitted winter hood and face covering to the imported rigged human model.
+  // Geometry is scaled in model-local units so the finished silhouette stays 1.78 m tall.
+  const invScale=height>0?height/1.78:1;
+  const hood=new THREE.Mesh(
+   new THREE.SphereGeometry(.225*invScale,24,18,0,Math.PI*2,0,Math.PI*.78),
+   mat(0x101216,.98)
+  );
+  hood.position.set(0,height*.905,0);hood.scale.y=.9;hood.castShadow=true;actor.add(hood);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.185*invScale,.035*invScale,10,24),mat(0x17191d,.98));
+  collar.position.set(0,height*.795,0);collar.rotation.x=Math.PI/2;collar.castShadow=true;actor.add(collar);
+  const faceCover=new THREE.Mesh(new THREE.BoxGeometry(.29*invScale,.13*invScale,.035*invScale),mat(0x090b0e,.98));
+  faceCover.position.set(0,height*.825,scaledBounds.max.z*.78);faceCover.castShadow=true;actor.add(faceCover);
   actor.traverse(node=>{
    if(!node.isMesh)return;
    node.castShadow=true;node.receiveShadow=true;
