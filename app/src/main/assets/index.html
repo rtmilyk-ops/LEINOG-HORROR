@@ -32,17 +32,16 @@ wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);wall(-3.3,7,5.4,.2);wall(3.3,7
 box(0,3.05,0,12,.12,14,mat(0x29282a));
 // Main layout: living room front-left, kitchen front-right, corridor center, bedroom rear-left, bathroom rear-right.
 // Partition walls intentionally leave 1.15m door openings.
-wall(-2.15,-2.1,7.7,.16); // rear rooms front wall with doorway
-wall(2.15,-2.1,7.7,.16);
+wall(-4.05,-2.1,3.9,.16); // rear bedroom and bathroom doors
+wall(4.05,-2.1,3.9,.16);
 wall(-2.1,2.15,.16,3.7); // left side corridor divider
 wall(2.1,2.15,.16,3.7);
 // Bedroom/bath divider with doors
-wall(0,-4.55, .16,4.7);
-wall(-4.05,-4.55,3.9,.16); wall(4.05,-4.55,3.9,.16);
+wall(0,-4.55,.16,1.85);wall(0,-5.85,.16,2.1);
 // Door leaves visually ajar
 const doorMat=mat(0x493326);
-box(-2.15,1.15,-2.1,1.0,2.3,.09,doorMat);
-box(2.15,1.15,-2.1,1.0,2.3,.09,doorMat);
+box(-4.05,1.15,-2.1,1.0,2.3,.09,doorMat);
+box(4.05,1.15,-2.1,1.0,2.3,.09,doorMat);
 // Living room furniture
 box(-4.2,.48,3.9,2.3,.95,1.15,wood);box(-4.2,1.03,3.9,2.25,.18,1.12,fabric);box(-4.2,1.48,3.9,2.1,.72,.9,fabric);
 box(-3.1,.35,1.45,1.2,.7,.65,wood);
@@ -67,7 +66,7 @@ for(let i=0;i<5;i++)box(-5.7+i*1.3,1.4,6.16,.04,1.6,.04,mat(0x7a8587,.3));
 
  // Exterior house: porch, facade, yard and winter street.
  const exterior=mat(0x34343a),roof=mat(0x24252b),brick=mat(0x5b514a),metal=mat(0x242a30,.45),warm=mat(0xffc982,.35);
- const frontDoor=new THREE.Group();const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.2,.12),wood);doorLeaf.position.set(0,1.1,7.02);frontDoor.add(doorLeaf);scene.add(frontDoor);
+ const frontDoor=new THREE.Group();frontDoor.position.set(0,0,7.02);const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.2,.12),wood);doorLeaf.position.set(0,1.1,0);frontDoor.add(doorLeaf);scene.add(frontDoor);
  box(-.68,2.25,7.02,.12,2.5,.18,brick);box(.68,2.25,7.02,.12,2.5,.18,brick);box(0,2.62,7.02,1.48,.16,.18,brick);
  box(0,-.02,8.0,3.8,.18,2.2,mat(0x4a4847));box(0,.42,8.9,3.8,.8,.18,metal);
  for(let x of [-1.65,1.65])box(x,1.35,8.75,.16,2.7,.16,brick);
