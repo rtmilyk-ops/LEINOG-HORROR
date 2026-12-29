@@ -65,6 +65,39 @@ dbox(-5.55,1.25,-.7,.58,2.35,1.5,oakDark);for(let i=0;i<5;i++)dbox(-5.55,.45+i*.
 for(let i=0;i<8;i++)dbox(-5.77+(i%4)*.14,.7+Math.floor(i/4)*.65,-.7,.09,.28,.23,[oak,brass,steel,trim][i%4]);
 dbox(-5.88,2,2.2,.08,.85,1.1,oakDark);dbox(-5.82,2,2.2,.035,.68,.92,mat(0x78634f));
 cyl(-5.15,1.05,4.35,.035,.035,2,brass);cyl(-5.15,2.08,4.35,.28,.18,.35,linen);cyl(-5.15,.08,4.35,.25,.25,.1,oakDark);
+// TV broadcast screen: the emergency message is rendered on the television itself.
+const tvCanvas=document.createElement('canvas');tvCanvas.width=1024;tvCanvas.height=576;
+const tvCtx=tvCanvas.getContext('2d');let tvAlertVisible=false;
+function drawTV(){
+ tvCtx.fillStyle='#080d13';tvCtx.fillRect(0,0,1024,576);
+ if(!tvAlertVisible){tvCtx.fillStyle='#17212a';tvCtx.fillRect(0,0,1024,576);tvCtx.fillStyle='#91a4ad';tvCtx.font='bold 38px Arial';tvCtx.fillText('LEINOG TV',54,74);tvCtx.fillStyle='#53616a';tvCtx.font='24px Arial';tvCtx.fillText('ВЕЧЕРНИЙ ЭФИР',56,118);}
+ else{
+  tvCtx.fillStyle='#17232b';tvCtx.fillRect(0,0,1024,576);
+  tvCtx.fillStyle='#a5232d';tvCtx.fillRect(0,0,1024,92);
+  tvCtx.fillStyle='#fff';tvCtx.font='bold 52px Arial';tvCtx.fillText('ЭКСТРЕННОЕ ОПОВЕЩЕНИЕ',38,62);
+  tvCtx.fillStyle='#dce3e8';tvCtx.font='bold 34px Arial';tvCtx.fillText('НЕ ОТКРЫВАЙТЕ ДВЕРИ',48,180);
+  tvCtx.font='28px Arial';tvCtx.fillText('В РАЙОНЕ ЗАМЕЧЕН НЕИЗВЕСТНЫЙ МУЖЧИНА.',48,246);
+  tvCtx.fillText('ОСТАВАЙТЕСЬ В ПОМЕЩЕНИИ И ВЫЗОВИТЕ ПОЛИЦИЮ.',48,300);
+  tvCtx.fillStyle='#a5232d';tvCtx.fillRect(48,372,928,3);
+  tvCtx.font='24px Arial';tvCtx.fillText('ЛЕЙНОГ · СРОЧНЫЙ ВЫПУСК · 21:42',48,426);
+  tvCtx.fillStyle='#e5e5e5';tvCtx.font='20px Arial';tvCtx.fillText('Следите за официальными сообщениями.',48,500);
+ }
+ tvTexture.needsUpdate=true;
+}
+const tvTexture=new THREE.CanvasTexture(tvCanvas);tvTexture.colorSpace=THREE.SRGBColorSpace;
+const tvScreen=new THREE.Mesh(new THREE.PlaneGeometry(1.82,.98),new THREE.MeshBasicMaterial({map:tvTexture}));
+tvScreen.position.set(-4.05,1.55,-.035);scene.add(tvScreen);drawTV();
+// Sofa detailing: padded arms, stitched seams, cushions, piping and wooden feet.
+for(const x of [-5.48,-2.82]){
+ dbox(x,.58,3.55,.34,.78,1.12,sofa);
+ dbox(x,.98,3.55,.37,.08,1.13,cushion);
+ for(const z of [3.12,3.98])dbox(x,.16,z,.11,.28,.11,oakDark);
+}
+for(const x of [-5.02,-4.15,-3.28]){
+ dbox(x,.82,3.34,.72,.12,.68,cushion);
+ dbox(x,.91,3.02,.62,.035,.035,linen);
+}
+for(const z of [3.08,4.02])dbox(-4.15,.55,z,2.15,.035,.035,oakDark);
 // Kitchen: cabinets, counter, sink, refrigerator and dining table.
 dbox(4.45,.48,3.45,2.55,.92,.82,oakDark);dbox(4.45,.98,3.45,2.62,.13,.9,ceramic);
 for(let i=0;i<4;i++){dbox(3.48+i*.64,1.78,3.45,.58,.92,.38,oak);dbox(3.48+i*.64,1.3,3.245,.48,.035,.025,brass);}
@@ -93,7 +126,14 @@ for(const [x,z] of [[0,4.8],[-4,2],[4,2],[-4,-4.8],[4,-5.2]]){cyl(x,2.78,z,.24,.
 const hallLight=new THREE.PointLight(0xffc98c,3.5,9);hallLight.position.set(0,2.45,5.2);scene.add(hallLight);
 // Balcony with a proper low masonry parapet and metal balustrade.
 dbox(-4,.02,6.15,4,.08,1.5,mat(0x625c54));dbox(-4,.52,6.88,4,1,.16,mat(0x3c474b));for(let i=0;i<9;i++)dbox(-5.85+i*.46,1.15,6.88,.045,1.3,.045,steel);dbox(-4,1.82,6.88,4,.08,.08,steel);
- // Exterior house: porch, facade, yard and winter street.
+ // Heavy balcony curtains with folds; the player cannot use them as an exit.
+const curtainFabric=mat(0x51434a);
+for(const x of [-5.35,-3.05]){
+ dbox(x,1.72,6.55,.72,2.35,.12,curtainFabric);
+ for(let j=0;j<5;j++)dbox(x-.3+j*.15,1.72,6.47,.045,2.28,.08,mat(0x66545a));
+}
+dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
+// Exterior house: porch, facade, yard and winter street.
  const exterior=mat(0x34343a),roof=mat(0x24252b),brick=mat(0x5b514a),metal=mat(0x242a30,.45),warm=mat(0xffc982,.35);
  const frontDoor=new THREE.Group();frontDoor.position.set(-.68,0,7.02);const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.24,2.22,.14),oakDark);doorLeaf.position.set(.62,1.11,0);frontDoor.add(doorLeaf);const doorPanelA=new THREE.Mesh(new THREE.BoxGeometry(.88,.72,.035),oak);doorPanelA.position.set(.62,.58,-.09);frontDoor.add(doorPanelA);const doorPanelB=new THREE.Mesh(new THREE.BoxGeometry(.88,.72,.035),oak);doorPanelB.position.set(.62,1.55,-.09);frontDoor.add(doorPanelB);const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),brass);doorHandle.position.set(1.08,1.05,-.13);frontDoor.add(doorHandle);for(const y of [.3,1.05,1.8]){const hinge=new THREE.Mesh(new THREE.BoxGeometry(.08,.2,.2),brass);hinge.position.set(.06,y,0);frontDoor.add(hinge);}scene.add(frontDoor);
  box(-.68,2.25,7.02,.12,2.5,.18,brick);box(.68,2.25,7.02,.12,2.5,.18,brick);box(0,2.62,7.02,1.48,.16,.18,brick);
@@ -104,11 +144,16 @@ dbox(-4,.02,6.15,4,.08,1.5,mat(0x625c54));dbox(-4,.52,6.88,4,1,.16,mat(0x3c474b)
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.6,2.7,4),roof);roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,.48,1.25);roofMesh.position.set(0,4.0,0);scene.add(roofMesh);
  const snow=mat(0xb9bdc0),asphalt=mat(0x25282d);
  box(0,-.2,12,24,.25,14,snow);box(0,-.31,19,24,.12,4,asphalt);
- // Police vehicle for the street escape ending.
- const policeBody=mat(0x20252b),policeGlass=mat(0x263b4a,.22);
- box(0,.58,19.2,3.8,.82,1.75,policeBody);box(0,1.12,19.2,2.0,.48,1.45,policeGlass);
- for(const x of [-1.2,1.2])for(const z of [18.55,19.85]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.28,z);scene.add(wheel);}
- for(const x of [-.42,.42]){const lightColor=x<0?0x347bff:0xff3030;const siren=new THREE.PointLight(lightColor,2,8);siren.position.set(x,1.42,19.2);scene.add(siren);box(x,1.4,19.2,.42,.14,.3,mat(lightColor));}
+ // Apartment entrance: enclosed vestibule, tiled stairwell, landing and exit to the street.
+ const stairWall=mat(0x77716a),stairFloor=mat(0x514d49),handrail=mat(0x30363a,.4);
+ box(-2.35,1.45,10.6,.18,2.9,6.8,stairWall);box(2.35,1.45,10.6,.18,2.9,6.8,stairWall);
+ box(0,2.9,10.6,4.8,.16,6.8,mat(0x29282a));box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
+ box(0,1.35,13.85,4.8,2.7,.18,stairWall);
+ for(let i=0;i<8;i++){const step=box(-1.25+i*.0,.12+i*.17,11.4+i*.34,2.2,.22,.34,mat(0x77716b));}
+ box(-1.65,1.35,10.5,.07,1.05,5.5,handrail);box(1.65,1.35,10.5,.07,1.05,5.5,handrail);
+ box(0,1.2,13.72,1.45,2.25,.12,oakDark);box(0,2.38,13.72,1.65,.14,.18,trim);
+ box(0,.6,13.62,1.2,.9,.04,oak);box(0,1.65,13.62,1.2,.72,.04,oak);
+ const exitGlow=new THREE.PointLight(0xc4d7e8,2.2,9);exitGlow.position.set(0,2.1,13.2);scene.add(exitGlow);
  for(let i=0;i<6;i++)box(0,-.04,9.5+i*1.35,1.55,.08,1.0,mat(0x777777));
  for(let x=-10;x<=10;x+=2){box(x,.55,15.8,.12,1.1,.12,metal);box(x,.28,15.8,.16,.12,.16,metal);}
  box(-5,.8,15.8,8,.08,.08,metal);box(5,.8,15.8,8,.08,.08,metal);
@@ -116,10 +161,43 @@ dbox(-4,.02,6.15,4,.08,1.5,mat(0x625c54));dbox(-4,.52,6.88,4,1,.16,mat(0x3c474b)
  for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);trunk.position.set(x,1,z);scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));crown.position.set(x,2.2+j*.75,z);scene.add(crown);}}
  for(let i=0;i<3;i++)box(4.7,.14,4.9+i*.45,.34,.28,.34,mat(0x5c604c));
 
-const killer=new THREE.Group();const coat=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,4,8),black);coat.position.y=1.05;killer.add(coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),mat(0x171719));head.position.y=1.9;killer.add(head);const hood=new THREE.Mesh(new THREE.SphereGeometry(.31,10,8),black);hood.position.set(0,2,.02);killer.add(hood);
-const gaitParts=[];for(const side of [-1,1]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.55,3,6),black);arm.position.set(side*.42,1.12,0);killer.add(arm);gaitParts.push({mesh:arm,side,kind:'arm'});const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.62,3,6),mat(0x101116));leg.position.set(side*.18,.42,0);killer.add(leg);gaitParts.push({mesh:leg,side,kind:'leg'});const shoe=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.48),black);shoe.position.set(side*.18,.08,-.08);killer.add(shoe);}
-const coatFront=new THREE.Mesh(new THREE.BoxGeometry(.22,.9,.035),mat(0x191a1e));coatFront.position.set(0,1.08,-.345);killer.add(coatFront);killer.position.set(0,0,12.8);scene.add(killer);
+const killer=new THREE.Group();
+const skin=mat(0xb58c70),coatMat=mat(0x24262a),coatEdge=mat(0x111317),pantsMat=mat(0x17191d),bootMat=mat(0x090b0e),shirtMat=mat(0x34383b),hairMat=mat(0x171719);
+function humanMesh(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;killer.add(o);return o;}
+humanMesh(new THREE.CylinderGeometry(.16,.19,.22,12),skin,0,1.88,0);
+humanMesh(new THREE.SphereGeometry(.235,16,12),skin,0,2.08,0);
+humanMesh(new THREE.SphereGeometry(.245,16,12,0,Math.PI*2,0,Math.PI*.68),hairMat,0,2.17,.015);
+humanMesh(new THREE.BoxGeometry(.12,.17,.08),skin,0,1.99,-.225);
+humanMesh(new THREE.BoxGeometry(.48,.72,.27),shirtMat,0,1.43,0);
+humanMesh(new THREE.CylinderGeometry(.25,.34,1.02,12),coatMat,0,1.22,0);
+humanMesh(new THREE.BoxGeometry(.62,.24,.34),coatMat,0,1.7,0);
+humanMesh(new THREE.BoxGeometry(.07,.78,.035),coatEdge,0,1.28,-.18);
+for(let i=0;i<4;i++)humanMesh(new THREE.SphereGeometry(.025,8,6),brass,0,1.58-i*.18,-.205);
+const gaitParts=[];
+for(const side of [-1,1]){
+ const shoulder=humanMesh(new THREE.SphereGeometry(.145,12,10),coatMat,side*.34,1.64,0);
+ const armPivot=new THREE.Group();armPivot.position.set(side*.36,1.58,0);killer.add(armPivot);
+ const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.105,.13,.62,12),coatMat);sleeve.position.y=-.31;sleeve.rotation.z=side*.12;armPivot.add(sleeve);
+ const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,12,8),skin);hand.position.set(side*.04,-.65,-.015);armPivot.add(hand);
+ gaitParts.push({mesh:armPivot,side,kind:'arm'});
+ const legPivot=new THREE.Group();legPivot.position.set(side*.17,.78,0);killer.add(legPivot);
+ const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.72,12),pantsMat);leg.position.y=-.35;legPivot.add(leg);
+ const boot=new THREE.Mesh(new THREE.BoxGeometry(.25,.18,.43),bootMat);boot.position.set(0,-.75,-.09);legPivot.add(boot);
+ gaitParts.push({mesh:legPivot,side,kind:'leg'});
+}
+humanMesh(new THREE.BoxGeometry(.58,.09,.35),coatMat,0,.72,0);
+killer.position.set(0,0,12.8);scene.add(killer);
+let routeIndex=0,routeWait=0;
+const intruderRoute=[new THREE.Vector3(0,0,7.85),new THREE.Vector3(0,0,5.1),new THREE.Vector3(-2.1,0,2.8),new THREE.Vector3(-3.7,0,1.5),new THREE.Vector3(-2.0,0,-1.0),new THREE.Vector3(1.8,0,-1.2),new THREE.Vector3(3.8,0,-3.0),new THREE.Vector3(2.7,0,-4.7)];
 let yaw=0,pitch=0,started=false,alarm=false,phase=0,phaseT=0,ending=false;
+// Solid furniture collision volumes and fixed room partition collision volumes.
+function addCollider(x,z,hx,hz){colliders.push({x,z,hx,hz});}
+[
+ [-4.15,3.55,1.62,.62],[-3.95,1.62,.82,.48],[-4.05,-.15,1.08,.36],
+ [4.45,3.45,1.35,.48],[2.85,3.1,.42,.42],[-4.05,-5.15,1.3,1.0],
+ [5.05,-6.15,.78,.7],[3,-5.85,.42,.42],
+ [-1.35,5.25,.42,.25],[1.28,4.9,.2,.55]
+].forEach(v=>addCollider(...v));
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
 let locked=false;renderer.domElement.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)renderer.domElement.requestPointerLock?.()});
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
@@ -131,9 +209,30 @@ function updateCutscene(dt){if(!cutscene)return;const c=cutscene,frame=c.frames[
 
 function say(t){hint.textContent=t;hint.style.display='block';}
 function alertSound(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();[880,660,880].forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=hz;osc.type='sine';gain.gain.setValueAtTime(.0001,ctx.currentTime+i*.24);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+i*.24+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.24+.18);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+i*.24);osc.stop(ctx.currentTime+i*.24+.2);});setTimeout(()=>ctx.close(),1200);}catch(e){}}
-function finishEnding(kind){ending=true;const p=camera.position.clone(),py=yaw,pp=pitch;if(kind===1){playCutscene([{pos:[0,1.65,8.5],yaw:0,pitch:0,duration:1.4,text:'Ты выбегаешь из дома на улицу…'},{pos:[0,1.8,13.5],yaw:Math.PI,pitch:0,duration:2.0,text:'Полицейские уже здесь. Ты спасён.'}],()=>say('КОНЦОВКА 1 · ВЫЗОВ ПОЛИЦИИ · Нажми E для перезапуска.'));}else{playCutscene([{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.4,text:'Ты замираешь за балконными вещами…'},{pos:[-3.8,1.65,7.3],yaw:0,pitch:0,duration:2.0,text:'Он осматривается и уходит. Ты переждал.'}],()=>say('КОНЦОВКА 2 · ТИХОЕ СПАСЕНИЕ · Нажми E для перезапуска.'));}}
-function interact(){if(!started||cutscene)return;if(camera.position.distanceTo(new THREE.Vector3(-4.15,1.6,-.25))<3.4&&!alarm){alarm=true;phase=1;phaseT=0;alertSound();const back=camera.position.clone(),backYaw=yaw,backPitch=pitch;say('Телевизор переключился на экстренный выпуск.');playCutscene([{pos:[-2.15,1.65,.85],yaw:.68,pitch:-.03,duration:1.35,text:'ЭКСТРЕННОЕ ОПОВЕЩЕНИЕ'},{pos:[back.x,back.y,back.z],yaw:backYaw,pitch:backPitch,duration:1.1,text:'«Не открывайте двери. В районе замечен неизвестный мужчина…»'}],()=>say('Снаружи раздаётся далёкий звук сирены.'));}else if(ending){location.reload()}else say('Здесь пока нечего делать. Осмотрись.');}
-window.__startLeinog=()=>{document.getElementById('menu').style.display='none';started=true;document.getElementById('cross').style.display='block';if(matchMedia('(pointer:coarse)').matches)document.getElementById('touch').style.display='block';else renderer.domElement.requestPointerLock?.();frontDoor.rotation.y=.9;camera.position.set(0,1.65,12.2);yaw=0;pitch=0;playCutscene([{pos:[0,1.65,9.0],yaw:0,pitch:0,duration:2.2,text:'21:40 · ЗИМНИЙ ВЕЧЕР'},{pos:[0,1.65,5.35],yaw:0,pitch:0,duration:2.6,text:'Ты возвращаешься домой. В доме тихо… слишком тихо.'}],()=>{camera.position.set(0,1.65,5.35);say('Ты дома. Осмотрись. Телевизор работает в гостиной.');});};
+function finishEnding(kind){ending=true;const p=camera.position.clone(),py=yaw,pp=pitch;if(kind===1){playCutscene([{pos:[0,1.65,8.5],yaw:0,pitch:0,duration:1.4,text:'Ты выбегаешь из дома на улицу…'},{pos:[0,1.8,19.2],yaw:Math.PI,pitch:0,duration:2.0,text:'Ты выбежал из подъезда на улицу. Ты спасён.'}],()=>say('КОНЦОВКА 1 · ПОБЕГ ЧЕРЕЗ ПОДЪЕЗД · Нажми E для перезапуска.'));}else{playCutscene([{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.4,text:'Ты замираешь за балконными вещами…'},{pos:[-3.8,1.65,7.3],yaw:0,pitch:0,duration:2.0,text:'Он осматривается и уходит. Ты переждал.'}],()=>say('КОНЦОВКА 2 · УКРЫТИЕ НА БАЛКОНЕ · Нажми E для перезапуска.'));}}
+let sitting=false;
+function interact(){
+ if(!started||cutscene)return;
+ const sofaPos=new THREE.Vector3(-4.15,0,3.45);
+ const curtainPos=new THREE.Vector3(-4.2,1.5,6.65);
+ if(camera.position.distanceTo(sofaPos)<2.25&&!alarm&&!sitting){
+  sitting=true;camera.position.set(-4.15,1.05,2.72);yaw=0;pitch=0;camera.rotation.order='YXZ';
+  say('Ты садишься на диван. Нажми E, чтобы встать.');
+  return;
+ }
+ if(sitting){
+  sitting=false;camera.position.set(-4.15,1.65,2.55);
+  if(!alarm){
+   alarm=true;phase=1;phaseT=0;tvAlertVisible=true;drawTV();alertSound();
+   say('В телевизоре началось экстренное оповещение.');
+   return;
+  }
+ }
+ if(camera.position.distanceTo(curtainPos)<2.0){say('Мне не надо на балкон.');return;}
+ if(ending){location.reload();return;}
+ say('Здесь нечего делать.');
+}
+window.__startLeinog=()=>{document.getElementById('menu').style.display='none';started=true;document.getElementById('cross').style.display='block';if(matchMedia('(pointer:coarse)').matches)document.getElementById('touch').style.display='block';else renderer.domElement.requestPointerLock?.();frontDoor.rotation.y=0;camera.position.set(0,1.65,12.2);yaw=0;pitch=0;playCutscene([{pos:[0,1.65,9.0],yaw:0,pitch:0,duration:2.2,text:'21:40 · ЗИМНИЙ ВЕЧЕР'},{pos:[0,1.65,5.35],yaw:0,pitch:0,duration:2.6,text:'Ты возвращаешься домой. В доме тихо… слишком тихо.'}],()=>{camera.position.set(0,1.65,5.35);say('Ты дома. Осмотрись. Телевизор работает в гостиной.');});};
 const stick=document.getElementById('stick'),nub=document.getElementById('nub'),look=document.getElementById('look');let moveX=0,moveY=0,stickPointer=null,stickOriginX=0,stickOriginY=0;const stickRadius=43;
 function resetStick(){moveX=moveY=0;stickPointer=null;nub.style.transform=''}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();if(stickPointer!==null)return;stickPointer=e.pointerId;stickOriginX=e.clientX;stickOriginY=e.clientY;stick.setPointerCapture(e.pointerId)});
@@ -148,8 +247,8 @@ let nx=camera.position.x+dx,nz=camera.position.z+dz;
 function blocked(x,z){const radius=.24;return colliders.some(c=>x+radius>c.x-c.hx&&x-radius<c.x+c.hx&&z+radius>c.z-c.hz&&z-radius<c.z+c.hz)}
 if(!blocked(nx,camera.position.z)&&Math.abs(nx)<10)camera.position.x=nx;
 if(!blocked(camera.position.x,nz)&&nz<21&&nz>-6.55)camera.position.z=nz;
-camera.position.y=1.65;
-for(const part of gaitParts){const swing=Math.sin(performance.now()*.009)*.32;part.mesh.rotation.x=(phase>=2&&phase<=6)?swing*(part.kind==='arm'?-1:1)*part.side:0;}
+camera.position.y=sitting?1.05:1.65;
+for(const part of gaitParts){const swing=Math.sin(performance.now()*.009)*.42;part.mesh.rotation.x=(phase>=2&&phase<=4)?swing*(part.kind==='arm'?-1:1)*part.side:0;}
 if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За окном слышны шаги. Кто-то приближается к крыльцу.');}else if(phase===2){killer.position.z-=dt*.62;if(killer.position.z<=7.65){killer.position.z=7.65;phase=3;phaseT=0;frontDoor.rotation.y=-.9;say('Незнакомец открывает входную дверь.');}}else if(phase===3&&phaseT>3.5){phase=4;phaseT=0;killer.position.z=6.25;const p=camera.position.clone(),py=yaw,pp=pitch;playCutscene([{pos:[0,1.65,4.4],yaw:0,pitch:0,duration:1.0,text:'Дверная ручка медленно опускается…'},{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.0,text:'Он вошёл.'}],()=>say('Скрип половиц приближается. Он ищет тебя по комнатам.'));}else if(phase===4){if(camera.position.x>2.65&&camera.position.z< -4.2){phase=5;phaseT=0;say('Ты запираешься в ванной и стараешься не шуметь.');}else if(camera.position.x< -4.7&&camera.position.z>4.7){phase=6;phaseT=0;say('Ты прячешься на балконе за вещами. Не двигайся.');}else if(killer.position.z>2.6){killer.position.z-=dt*.5;killer.rotation.y=Math.PI;}else{let target=new THREE.Vector3(camera.position.x,0,camera.position.z),waypoint=target.clone();if(target.z>-2.1&&target.x< -2.4&&killer.position.z<4.35)waypoint.set(-2.5,0,4.5);else if(target.z>-2.1&&target.x>2.4&&killer.position.z<4.35)waypoint.set(2.5,0,4.5);else if(target.z< -2.1&&killer.position.z>-4.0)waypoint.set(0,0,-4.6);else if(target.z< -2.1&&target.x< -2.4&&killer.position.x>-2.5)waypoint.set(-3,0,-4.6);else if(target.z< -2.1&&target.x>2.4&&killer.position.x<2.5)waypoint.set(3,0,-4.6);let dir=waypoint.clone().sub(killer.position);if(dir.length()>1.4){dir.normalize();killer.position.addScaledVector(dir,dt*.42);killer.rotation.y=Math.atan2(dir.x,dir.z);}else if(phaseT>24){ending=true;say('ТЕБЯ НАШЛИ · Конец этой попытки. Нажми E для перезапуска.');}}}else if(phase===5||phase===6){const target=new THREE.Vector3(phase===5?-3.0:-1.2,0,6.9);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
 }
 let prev=performance.now();function loop(t){let dt=Math.min(.04,(t-prev)/1000);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
