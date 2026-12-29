@@ -152,7 +152,7 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  const stairWall=mat(0x827c72,.94),stairLower=mat(0x514b45,.92),stairFloor=mat(0x69645d,.96),handrail=mat(0x25292c,.48);
  const stairTile=mat(0x77766f,.88),stairDoor=mat(0x30251f,.9),stairMetal=mat(0x343a3d,.52);
  const stairCeiling=mat(0x4a4742,.98),stairTrim=mat(0x292522,.9),stairPaint=mat(0x9b958a,.96);
- // Side walls are split around actual 1.05 m door openings; no door is pasted onto a solid wall.
+ // Side walls and lower tiled bands are split around the real 1.25 m door openings.
  function stairWallSegment(x,z0,z1,material=stairWall){
   const len=z1-z0;if(len<=0)return;
   box(x,1.45,(z0+z1)/2,.18,2.9,len,material);
@@ -168,48 +168,17 @@ dbox(-4.2,2.92,6.48,2.65,.07,.1,brass);
  box(0,2.94,10.6,4.8,.18,6.8,stairCeiling);
  box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
  for(const x of [-2.245,2.245]){
-  box(x,.67,10.6,.035,1.28,6.55,stairLower);
-  box(x,1.34,10.6,.055,.055,6.65,stairTile);
-  box(x,.105,10.6,.07,.18,6.65,stairTrim);
-  for(let z=7.55;z<13.8;z+=.48)box(x+(x<0?.025:-.025),.67,z,.012,1.24,.012,stairTile);
- }
- // Worn plaster panels, patch repairs and scuffed corners make the entrance visibly distinct.
- for(const [x,z,w,h] of [[-2.245,8.0,.02,.28],[2.245,8.95,.02,.36],[-2.245,12.9,.02,.22],[2.245,13.3,.02,.3]]){
-  box(x,1.95,z,w,h,1.0,stairPaint);
- }
- // Actual apartment doors in the right-hand wall openings. Each has a different finish,
- // casing, threshold, peephole, lock plate, handle and number plate.
- const aptDoorMaterials=[mat(0x3b2c24,.82),mat(0x42464a,.72)];
- function makeApartmentDoor(z,index){
-  const x=2.235,leafMat=aptDoorMaterials[index],frameMat=index===0?oakDark:stairMetal;
-  // Casing dimensions fit the 1.25 m wide x 2.20 m high cut-out.
-  box(x,1.12,z-.57,.11,2.24,.09,frameMat);
-  box(x,1.12,z+.57,.11,2.24,.09,frameMat);
-  box(x,2.27,z,.11,.12,1.22,frameMat);
-  // Masonry lintel fills the wall above the door; the opening is not a full-height gap.
-  box(2.35,2.63,z,.18,.54,1.25,stairWall);
-  box(x,.035,z,.16,.07,1.08,stairTrim);
-  const leaf=new THREE.Group();leaf.position.set(x,0,z-.49);
-  const panel=new THREE.Mesh(new THREE.BoxGeometry(.075,2.08,.98),leafMat);
-  panel.position.set(0,1.08,.49);panel.castShadow=true;panel.receiveShadow=true;leaf.add(panel);
-  for(const y of [.38,1.42]){
-   const inset=new THREE.Mesh(new THREE.BoxGeometry(.018,.62,.72),index===0?oak:stairMetal);
-   inset.position.set(-.047,y,.49);leaf.add(inset);
-   const inner=new THREE.Mesh(new THREE.BoxGeometry(.012,.54,.64),leafMat);
-   inner.position.set(-.059,y,.49);leaf.add(inner);
+  const ranges=x>0?[[7.2,8.925],[10.175,11.725],[12.975,14.0]]:[[7.2,14.0]];
+  for(const [z0,z1] of ranges){
+   const mid=(z0+z1)/2,len=z1-z0;
+   box(x,.67,mid,.035,1.28,len,stairLower);
+   box(x,1.34,mid,.055,.055,len,stairTile);
+   box(x,.105,mid,.07,.18,len,stairTrim);
+   for(let z=z0+.25;z<z1-.12;z+=.48)box(x+(x<0?.025:-.025),.67,z,.012,1.24,.012,stairTile);
   }
-  const lock=new THREE.Mesh(new THREE.BoxGeometry(.025,.32,.11),brass);lock.position.set(-.055,1.04,.83);leaf.add(lock);
-  const knob=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),brass);knob.position.set(-.095,1.03,.83);leaf.add(knob);
-  const peephole=new THREE.Mesh(new THREE.CircleGeometry(.035,16),steel);peephole.position.set(-.052,1.68,.49);peephole.rotation.y=-Math.PI/2;leaf.add(peephole);
-  scene.add(leaf);
-  addCollider(2.235,z,.10,.49);
-  // Number plaque and small doorbell mounted beside each entrance.
-  box(2.16,2.02,z-.69,.025,.18,.22,brass);
-  box(2.14,1.45,z-.69,.035,.12,.08,steel);
-  box(2.15,.22,z,.035,.08,.72,stairTrim);
  }
- makeApartmentDoor(9.55,0);
- makeApartmentDoor(12.35,1);
+ // Worn plaster repairs are kept clear of the actual door openings.
+ for(const [x,z,w,h] of [[-2.245,8.0,.02,.28],[-2.245,12.9,.02,.22]])box(x,1.95,z,w,h,1.0,stairPaint);
  // Stair flight runs along the left side, leaving the right/centre escape corridor unobstructed.
  // Nine individually modelled concrete treads with nosings and risers.
  box(-1.42,.035,8.62,1.55,.16,1.25,stairFloor);
