@@ -75,6 +75,11 @@ for(let i=0;i<5;i++)box(-5.7+i*1.3,1.4,6.16,.04,1.6,.04,mat(0x7a8587,.3));
  const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.6,2.7,4),roof);roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,.48,1.25);roofMesh.position.set(0,4.0,0);scene.add(roofMesh);
  const snow=mat(0xb9bdc0),asphalt=mat(0x25282d);
  box(0,-.2,12,24,.25,14,snow);box(0,-.31,19,24,.12,4,asphalt);
+ // Police vehicle for the street escape ending.
+ const policeBody=mat(0x20252b),policeGlass=mat(0x263b4a,.22);
+ box(0,.58,19.2,3.8,.82,1.75,policeBody);box(0,1.12,19.2,2.0,.48,1.45,policeGlass);
+ for(const x of [-1.2,1.2])for(const z of [18.55,19.85]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),black);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.28,z);scene.add(wheel);}
+ for(const x of [-.42,.42]){const lightColor=x<0?0x347bff:0xff3030;const siren=new THREE.PointLight(lightColor,2,8);siren.position.set(x,1.42,19.2);scene.add(siren);box(x,1.4,19.2,.42,.14,.3,mat(lightColor));}
  for(let i=0;i<6;i++)box(0,-.04,9.5+i*1.35,1.55,.08,1.0,mat(0x777777));
  for(let x=-10;x<=10;x+=2){box(x,.55,15.8,.12,1.1,.12,metal);box(x,.28,15.8,.16,.12,.16,metal);}
  box(-5,.8,15.8,8,.08,.08,metal);box(5,.8,15.8,8,.08,.08,metal);
