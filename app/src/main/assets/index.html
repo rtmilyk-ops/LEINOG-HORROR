@@ -197,8 +197,9 @@ for(const [x,z] of [[0,4.8],[-4,2],[4,2],[-4,-4.8],[4,-5.2]]){cyl(x,2.78,z,.24,.
 const hallLight=new THREE.PointLight(0xffc98c,3.5,9);hallLight.position.set(0,2.45,5.2);scene.add(hallLight);
 // Balcony with a proper low masonry parapet and metal balustrade.
 dbox(-4,.02,6.15,4,.08,1.5,mat(0x625c54));dbox(-4,.52,6.88,4,1,.16,mat(0x3c474b));for(let i=0;i<9;i++)dbox(-5.85+i*.46,1.15,6.88,.045,1.3,.045,steel);dbox(-4,1.82,6.88,4,.08,.08,steel);
+addCollider(-4,6.88,2,.10);addCollider(-5.95,6.15,.08,.75);addCollider(-2.05,6.15,.08,.75);
  // Heavy balcony curtains with folds; the player cannot use them as an exit.
-const curtainFabric=mat(0x51434a);
+const curtainFabric=mat(0x51434a);curtainFabric.map=fabricTex.color;curtainFabric.bumpMap=fabricTex.bump;curtainFabric.bumpScale=.07;
 for(const x of [-5.35,-3.05]){
  dbox(x,1.72,6.55,.72,2.35,.12,curtainFabric);
  for(let j=0;j<5;j++)dbox(x-.3+j*.15,1.72,6.47,.045,2.28,.08,mat(0x66545a));
@@ -236,6 +237,34 @@ stairDoor.map=woodTex.color;stairDoor.bumpMap=woodTex.bump;stairDoor.bumpScale=.
   for(const cut of cuts){stairWallSegment(x,cursor,cut[0]);cursor=cut[1];}
   stairWallSegment(x,cursor,14.0);
  }
+
+ // Two distinct, operable apartment doors. Their leaves fit the wall cut-outs exactly.
+ function makeStairApartmentDoor(z,variant){
+  const g=new THREE.Group();g.position.set(2.25,0,z);scene.add(g);
+  const hinge=new THREE.Group();hinge.position.set(0,0,-.53);g.add(hinge);
+  const skin=doorSkins[(variant+1)%doorSkins.length];
+  const leaf=new THREE.Mesh(new THREE.BoxGeometry(.085,2.14,1.06),skin);
+  leaf.position.set(0,1.08,.53);leaf.castShadow=true;leaf.receiveShadow=true;hinge.add(leaf);
+  for(const y of [.48,1.48]){
+   const inset=new THREE.Mesh(new THREE.BoxGeometry(.018,.68,.72),oakDark);inset.position.set(-.052,y,.53);hinge.add(inset);
+   const inner=new THREE.Mesh(new THREE.BoxGeometry(.012,.60,.64),skin);inner.position.set(-.064,y,.53);hinge.add(inner);
+  }
+  const lock=new THREE.Mesh(new THREE.BoxGeometry(.025,.30,.11),steel);lock.position.set(-.07,1.02,.88);hinge.add(lock);
+  const handle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,8),brass);handle.position.set(-.105,1.02,.88);hinge.add(handle);
+  const peephole=new THREE.Mesh(new THREE.CircleGeometry(.032,14),steel);peephole.position.set(-.048,1.70,.53);peephole.rotation.y=-Math.PI/2;hinge.add(peephole);
+  const collider={x:2.35,z,hx:.12,hz:.53},openAngle=variant===0?1.15:-1.15;
+  hinge.rotation.y=openAngle*.72;
+  doorObjects.push({g,hinge,collider,open:true,openAngle});
+  // Frame, threshold and wall-mounted number plate.
+  box(2.235,1.12,z-.57,.11,2.24,.09,variant===0?oakDark:stairMetal);
+  box(2.235,1.12,z+.57,.11,2.24,.09,variant===0?oakDark:stairMetal);
+  box(2.235,2.27,z,.11,.12,1.22,variant===0?oakDark:stairMetal);
+  box(2.16,.035,z,.16,.07,1.08,stairTrim);
+  box(2.14,2.02,z-.69,.025,.18,.22,brass);
+  box(2.13,1.45,z-.69,.035,.12,.08,steel);
+ }
+ makeStairApartmentDoor(9.55,0);
+ makeStairApartmentDoor(12.35,1);
  // Concrete floor, ceiling and continuous lower tiled dado.
  box(0,2.94,10.6,4.8,.18,6.8,stairCeiling);
  box(0,-.12,10.6,4.8,.24,6.8,stairFloor);
