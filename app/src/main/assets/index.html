@@ -28,7 +28,7 @@ function box(x,y,z,sx,sy,sz,m,solid=false){const o=new THREE.Mesh(new THREE.BoxG
 function wall(x,z,sx,sz){return box(x,1.5,z,sx,3,sz,plaster,true)}
 // apartment footprint and ceiling
 box(0,-.12,0,12,.24,14,floor);
-wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);wall(0,7,12,.2);
+wall(0,-7,12,.2);wall(-6,0,.2,14);wall(6,0,.2,14);wall(-3.3,7,5.4,.2);wall(3.3,7,5.4,.2);
 box(0,3.05,0,12,.12,14,mat(0x29282a));
 // Main layout: living room front-left, kitchen front-right, corridor center, bedroom rear-left, bathroom rear-right.
 // Partition walls intentionally leave 1.15m door openings.
@@ -64,6 +64,30 @@ box(3.15,.45,-4.85,.7,.9,.7,mat(0xe7e4dc));
 wall(-3.1,6.1,5.8,.16); // low balcony threshold/rail
 box(-3.1,.6,6.16,5.8,1.2,.12,mat(0x3c5058,.35));
 for(let i=0;i<5;i++)box(-5.7+i*1.3,1.4,6.16,.04,1.6,.04,mat(0x7a8587,.3));
+
+ // Exterior house: porch, facade, yard and winter street.
+ const exterior=mat(0x34343a),roof=mat(0x24252b),brick=mat(0x5b514a),metal=mat(0x242a30,.45),warm=mat(0xffc982,.35);
+ const frontDoor=new THREE.Group();const doorLeaf=new THREE.Mesh(new THREE.BoxGeometry(1.12,2.2,.12),wood);doorLeaf.position.set(0,1.1,7.02);frontDoor.add(doorLeaf);scene.add(frontDoor);
+ box(-.68,2.25,7.02,.12,2.5,.18,brick);box(.68,2.25,7.02,.12,2.5,.18,brick);box(0,2.62,7.02,1.48,.16,.18,brick);
+ box(0,-.02,8.0,3.8,.18,2.2,mat(0x4a4847));box(0,.42,8.9,3.8,.8,.18,metal);
+ for(let x of [-1.65,1.65])box(x,1.35,8.75,.16,2.7,.16,brick);
+ for(let x of [-4.55,4.55]){box(x,1.75,6.88,1.35,1.35,.08,glass);for(let xx of [-.68,.68])box(x+xx,1.75,6.82,.06,1.48,.12,metal);box(x,1.75,6.8,1.4,.06,.12,metal);box(x,1.75,6.8,.06,1.4,.12,metal);}
+ box(0,3.18,0,12.8,.32,14.6,roof);
+ const roofMesh=new THREE.Mesh(new THREE.ConeGeometry(8.6,2.7,4),roof);roofMesh.rotation.y=Math.PI/4;roofMesh.scale.set(1,.48,1.25);roofMesh.position.set(0,4.0,0);scene.add(roofMesh);
+ const snow=mat(0xb9bdc0),asphalt=mat(0x25282d);
+ box(0,-.2,12,24,.25,14,snow);box(0,-.31,19,24,.12,4,asphalt);
+ for(let i=0;i<6;i++)box(0,-.04,9.5+i*1.35,1.55,.08,1.0,mat(0x777777));
+ for(let x=-10;x<=10;x+=2){box(x,.55,15.8,.12,1.1,.12,metal);box(x,.28,15.8,.16,.12,.16,metal);}
+ box(-5,.8,15.8,8,.08,.08,metal);box(5,.8,15.8,8,.08,.08,metal);
+ for(let x of [-7.5,7.5]){box(x,1.65,12.7,.09,3.3,.09,metal);const glow=new THREE.PointLight(0xffd29a,4,8);glow.position.set(x,3.25,12.7);scene.add(glow);box(x,3.25,12.7,.32,.16,.32,warm);}
+ for(const [x,z] of [[-8,8],[8,9],[-9,14],[9,14]]){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.24,2.2,6),wood);trunk.position.set(x,1,z);scene.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.ConeGeometry(1.15-j*.18,2.0,7),mat(0x26352f));crown.position.set(x,2.2+j*.75,z);scene.add(crown);}}
+ for(const [x,z] of [[-3.7,2.4],[3.8,2.6],[-3.8,-5.8],[3.8,-5.8]]){const light=new THREE.PointLight(0xffd7a8,5,7);light.position.set(x,2.65,z);scene.add(light);box(x,2.94,z,.35,.08,.35,warm);}
+ box(-3.9,.035,2.7,3.3,.05,2.0,mat(0x65564b));
+ for(let i=0;i<3;i++)box(4.7,.14,4.9+i*.45,.34,.28,.34,mat(0x5c604c));
+ box(-1.2,.55,5.4,.75,1.1,.42,wood);box(-1.2,1.5,5.38,.62,.75,.05,glass);box(1.15,1.2,5.55,.08,1.8,.08,metal);
+ for(let i=0;i<3;i++)box(1.15+(i-1)*.2,2.0,5.55,.42,.07,.07,metal);
+ for(const [x,z] of [[-5.88,1.0],[5.88,1.0],[-5.88,-5.8]]){box(x,2.0,z,.06,.8,1.0,wood);box(x*.999,2.0,z,.04,.68,.84,mat(0x4c5558));}
+
 const killer=new THREE.Group();const coat=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.95,4,8),black);coat.position.y=1.05;killer.add(coat);const head=new THREE.Mesh(new THREE.SphereGeometry(.25,10,8),mat(0x171719));head.position.y=1.9;killer.add(head);const hood=new THREE.Mesh(new THREE.SphereGeometry(.31,10,8),black);hood.position.set(0,2,.02);killer.add(hood);killer.position.set(0,0,-9);scene.add(killer);
 let yaw=0,pitch=0,started=false,alarm=false,phase=0,phaseT=0,ending=false;
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
