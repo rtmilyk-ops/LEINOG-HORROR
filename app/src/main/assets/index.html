@@ -535,8 +535,18 @@ if(!blocked(camera.position.x,nz)&&nz<21&&nz>-6.55)camera.position.z=nz;
 camera.position.y=sitting?1.05:1.65;
 if(intruderMixer)intruderMixer.update(dt);if(fallbackIntruder){const a=fallbackIntruder.userData;a.clock+=dt;const swing=a.walk?Math.sin(a.clock*8)*.48:Math.sin(a.clock*1.2)*.025;a.leftLeg.rotation.x=swing;a.rightLeg.rotation.x=-swing;a.leftArm.rotation.x=-swing*.72;a.rightArm.rotation.x=swing*.72;}
 if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За окном слышны шаги. Кто-то приближается к крыльцу.');}else if(phase===2){killer.position.z-=dt*.62;killer.rotation.y=Math.PI;if(killer.userData.play)killer.userData.play('walk');if(fallbackIntruder)fallbackIntruder.userData.walk=true;if(killer.position.z<=7.65){killer.position.z=7.65;phase=3;phaseT=0;frontDoor.rotation.y=-.9;const doorIndex=colliders.indexOf(entranceCollider);if(doorIndex>=0)colliders.splice(doorIndex,1);say('Незнакомец открывает входную дверь.');}}else if(phase===3&&phaseT>3.5){phase=4;phaseT=0;killer.position.z=6.25;const p=camera.position.clone(),py=yaw,pp=pitch;playCutscene([{pos:[0,1.65,4.4],yaw:0,pitch:0,duration:1.0,text:'Дверная ручка медленно опускается…'},{pos:[p.x,p.y,p.z],yaw:py,pitch:pp,duration:1.0,text:'Он вошёл.'}],()=>say('Скрип половиц приближается. Он ищет тебя по комнатам.'));}else if(phase===4){
- if(camera.position.x>2.65&&camera.position.z< -4.2){phase=5;phaseT=0;routeIndex=0;routeWait=0;say('Ты запираешься в ванной и стараешься не шуметь.');}
- else if(camera.position.x< -4.7&&camera.position.z>7.25){phase=6;phaseT=0;routeIndex=0;routeWait=0;say('Ты прячешься на балконе за вещами. Не двигайся.');}
+ // The intruder tests a closed room door instead of clipping through it.
+ for(const d of doorObjects){if(!d.open&&killer.position.distanceTo(new THREE.Vector3(d.g.position.x,0,d.g.position.z))<.95){d.open=true;d.hinge.rotation.y=d.openAngle;const ci=colliders.indexOf(d.collider);if(ci>=0)colliders.splice(ci,1);}}
+ if(camera.position.x>2.65&&camera.position.z< -4.2){
+  phase=5;phaseT=0;routeIndex=0;routeWait=0;
+  const px=camera.position.x,py=camera.position.y,pz=camera.position.z,oldYaw=yaw,oldPitch=pitch;
+  playCutscene([{pos:[px,py,pz],yaw:oldYaw,pitch:oldPitch,duration:.35,text:'Ты запираешься в ванной…'},{pos:[4.45,1.62,-5.25],yaw:Math.PI,pitch:-.05,duration:1.0,text:'Шаги приближаются к двери.'}],()=>say('Ты затаился. Не издавай ни звука.'));
+ }
+ else if(camera.position.x< -4.7&&camera.position.z>7.25){
+  phase=6;phaseT=0;routeIndex=0;routeWait=0;
+  const px=camera.position.x,py=camera.position.y,pz=camera.position.z,oldYaw=yaw,oldPitch=pitch;
+  playCutscene([{pos:[px,py,pz],yaw:oldYaw,pitch:oldPitch,duration:.35,text:'Ты выходишь на холодный балкон…'},{pos:[-5.05,1.58,7.95],yaw:0,pitch:-.04,duration:1.0,text:'За стеклом слышны шаги.'}],()=>say('Ты прячешься за балконными вещами. Не двигайся.'));
+ }
  else{
   let waypoint;
   const playerTarget=new THREE.Vector3(camera.position.x,0,camera.position.z);
@@ -552,14 +562,14 @@ if(alarm&&!ending){phaseT+=dt;if(phase===1&&phaseT>6){phase=2;phaseT=0;say('За
    routeWait=0;
   }else{
    routeWait+=dt;
-   if(killer.userData.play)killer.userData.play('lookaround');
+   if(killer.userData.play&&!killer.userData.play('lookaround'))killer.userData.play('idle');
    if(fallbackIntruder)fallbackIntruder.userData.walk=false;
    killer.rotation.y+=Math.sin(routeWait*1.8)*dt*.35;
    if(routeWait>2.4){routeWait=0;routeIndex=(routeIndex+1)%intruderRoute.length;}
   }
   if(phaseT>52){ending=true;say('ТЕБЯ НАШЛИ · Конец этой попытки. Нажми E для перезапуска.');}
  }
-}else if(phase===5||phase===6){const target=new THREE.Vector3(phase===5?-3.0:-1.2,0,6.9);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
+}else if(phase===5||phase===6){const target=phase===5?new THREE.Vector3(4.02,0,-4.12):new THREE.Vector3(-4.2,0,6.98);const dir=target.clone().sub(killer.position);if(dir.length()>1.1){dir.normalize();killer.position.addScaledVector(dir,dt*.48);killer.rotation.y=Math.atan2(dir.x,dir.z);}else{phaseT=0;phase=phase===5?7:8;say(phase===7?'Шаги удаляются. Теперь можно выйти к улице.':'Он задержался на балконе, затем уходит…');}}else if(phase===7){if(camera.position.z>10.5&&Math.abs(camera.position.x)<2.2)finishEnding(1);}else if(phase===8&&phaseT>9){finishEnding(2);}}
 }
 let prev=performance.now();function loop(t){let dt=Math.min(.04,(t-prev)/1000);prev=t;update(dt);renderer.render(scene,camera);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);document.getElementById('rotate').style.display=innerHeight>innerWidth?'flex':'none'}addEventListener('resize',resize);resize();
